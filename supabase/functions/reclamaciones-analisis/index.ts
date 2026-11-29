@@ -237,6 +237,8 @@ Cargos que el cliente reconoce:
 Cifras e impacto:
 - "factura_prevista_con_iva" y "diferencia_anual_con_iva" van siempre en null. El programa los calcula a partir de los descuentos marcados con "caduca_pronto": true (suma sin IVA × 1,21 sobre la factura actual). Marca "caduca_pronto": true en todo descuento cuya fecha de fin ya haya pasado o venza en los próximos tres meses.
 - Suma los descuentos uno a uno, escribe cada importe y el total sin IVA en "impacto.explicacion" (solo los que caducan) y usa esa misma cifra en resumen, impacto y borrador. No calcules de memoria.
+- Fechas de fin frente a hoy: compara cada fecha de fin con la fecha de hoy que te damos. Si ya pasó, dilo en pasado («caducó el 28/11/2026»); nunca digas que caduca «en los próximos días» una fecha pasada. Solo usa «en los próximos días» para fechas futuras.
+- No inventes servicios, departamentos, canales ni explicaciones de números. No menciones «retención», «Mi Orange» ni la naturaleza de un número (060, 1004...) si no consta en los documentos o en el texto verificado.
 - Una sola cifra por concepto: si hablas de una subida de cuota, da el importe mensual sin IVA y, entre paréntesis, con IVA (× 1,21). No mezcles ese importe con la diferencia de la factura total ni repitas la cifra con otro valor en el mismo análisis.
 - Distingue siempre importes con IVA y sin IVA. Si el titular es autónomo, empresa o SCP (sociedad civil profesional), recupera el IVA: di el impacto sin IVA. Una SCP no es un particular; dilo en "resumen" y en "motivo_valoracion", y no afirmes que una norma de consumidor le aplica igual si el texto verificado no lo dice (di que puede aplicarse y que conviene confirmarlo).
 - Si una subida se cobró antes de la fecha anunciada, señálalo en "cobros_a_revisar".
@@ -325,6 +327,7 @@ const SUSTITUCIONES_TU: [RegExp, string][] = [
   [/\bcomunicad\b/gi, "comunica"],
   [/\brevisad\b/gi, "revisa"],
   [/\bdecid\b/gi, "dice"],
+  [/\bsociedad civil particular\b/gi, "sociedad civil profesional"],
   [/\bconfirm[ée]is\b/gi, "confirmes"],
   [/\benviadnos\b/gi, "envíanos"],
   [/\bllamadnos\b/gi, "llámanos"],
