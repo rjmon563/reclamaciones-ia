@@ -242,7 +242,7 @@ Reglas importantes:
 - Titulares que no son particulares (autónomo, empresa, SCP): dilo en "resumen" y en "motivo_valoracion", y recuerda que algunos derechos de consumidor no les aplican igual. SCP significa sociedad civil profesional: nunca la llames "particular" ni "sociedad civil particular".
 - No afirmes que una norma se aplica a un tipo de cliente (por ejemplo, a SCP, autónomos o empresas) si el texto verificado no lo dice expresamente; di que puede aplicarse y que conviene confirmarlo.
 - El borrador es lo único que lee el cliente: no menciones el guion, el análisis interno ni «mensajes anteriores». Si hay que llamar, resume en el propio borrador qué pedir, en pocas frases.
-- Números y códigos de atención: no escribas ningún código corto (1471, 1004 o similares) salvo que aparezca literalmente en la factura. Si no aparece, usa la frase genérica.
+- Números y códigos de atención: no escribas ningún código corto (1471, 1004 o similares). Nunca escribas «1471» ni en el borrador ni en el guion, aunque figure en la factura. Usa siempre la frase genérica «el número de atención al cliente que figura en tu factura».
 - Nombres de servicios: copia el nombre exacto tal como aparece en la factura, sin abreviar ni cambiar palabras.
 - Desgloses por servicio (cuota base, descuento, importe pagado, importe a 0): no los deduzcas ni los infieras. Solo puedes escribir una cifra de un servicio si aparece impresa en la factura. Si no aparece, di únicamente el descuento que sí consta, sin cuotas ni importes netos.
 - No añadas argumentos sobre antigüedad, historial o relación con la operadora que el cliente no haya mencionado.
