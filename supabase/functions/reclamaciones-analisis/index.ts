@@ -25,6 +25,10 @@ const NORMAS_BASE = [
   { id: "BOE-A-2022-10757", nombre: "Ley 11/2022, de 28 de junio, General de Telecomunicaciones" },
   { id: "BOE-A-2007-20555", nombre: "Texto Refundido de la Ley General para la Defensa de los Consumidores y Usuarios (TRLGDCU)" },
   { id: "BOE-A-2018-16673", nombre: "Ley Orgánica 3/2018, de Protección de Datos Personales y garantía de los derechos digitales (LOPDGDD)" },
+  // Ley 10/2025 (atención a la clientela): solo se usan sus artículos de
+  // tramitación de quejas y reclamaciones (justificante, plazo de resolución),
+  // con frases propias. Las frases generales de permanencia no encuentran nada útil aquí.
+  { id: "BOE-A-2025-26698", nombre: "Ley 10/2025, de 26 de diciembre, por la que se regulan los servicios de atención a la clientela", claves: ["quince días hábiles", "justificante de la consulta", "clave identificativa para facilitar"] },
 ];
 // Frases concretas, no raíces sueltas: "contrat" o "resoluci" solas aparecen en
 // decenas de artículos administrativos sin relación con el caso (contratación
@@ -45,7 +49,8 @@ const PALABRAS_CLAVE_LEGAL = [
   "posibilidad de inclusión en dichos sistemas", "cinco años desde la fecha de vencimiento",
 ];
 const MAX_ARTICULOS_POR_NORMA = 4;
-const MAX_CHARS_TEXTO_LEGAL = 9000; // ahora son 3 normas base, no 2: subo el tope para que la última no se quede sin hueco
+const MAX_CHARS_POR_NORMA = 4500; // cada norma tiene su propio presupuesto: ninguna se queda sin hueco aunque otra crezca
+const MAX_CHARS_TEXTO_LEGAL = 20000; // red de seguridad total (4 normas x 4.500 + margen)
 
 function esc(v: unknown): string {
   return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
@@ -134,7 +139,8 @@ async function obtenerBaseLegalVerificada(): Promise<string> {
         if (!art.titulo.trim().toLowerCase().startsWith("artículo")) continue;
         if (vistos.has(art.titulo)) continue;
         const texto = (art.titulo + " " + art.cuerpo.join(" ")).toLowerCase();
-        const score = PALABRAS_CLAVE_LEGAL.filter((k) => texto.includes(k)).length;
+        const claves: string[] = (norma as { claves?: string[] }).claves ?? PALABRAS_CLAVE_LEGAL;
+        const score = claves.filter((k) => texto.includes(k)).length;
         if (score > 0) {
           vistos.add(art.titulo);
           puntuados.push({ art, score });
@@ -143,10 +149,13 @@ async function obtenerBaseLegalVerificada(): Promise<string> {
       puntuados.sort((a, b) => b.score - a.score);
       const relevantes = puntuados.slice(0, MAX_ARTICULOS_POR_NORMA).map((p) => p.art);
 
+      const bloqueNorma: string[] = [];
       for (const art of relevantes) {
         const texto = (art.titulo + " " + art.cuerpo.join(" ")).replace(/\s+/g, " ").trim().slice(0, 1400);
-        if (texto) citas.push(`[${norma.nombre}]\n${texto}`);
+        if (texto) bloqueNorma.push(texto);
       }
+      const textoNorma = bloqueNorma.join("\n\n").slice(0, MAX_CHARS_POR_NORMA);
+      if (textoNorma) citas.push(`[${norma.nombre}]\n${textoNorma}`);
     } catch (e) {
       console.error("[analisis] texto BOE falló:", norma.id, (e as Error).message);
     }
@@ -195,6 +204,8 @@ Reglas importantes:
 - Revisa con especial cuidado las páginas interiores y el detalle de cada factura: ahí suelen estar los descuentos con su fecha de fin, los prorrateos y los avisos de cambio de precio.
 - Si una subida se cobró antes de la fecha anunciada (por ejemplo, prorrateada en un mes anterior), señálalo en "cobros_a_revisar".
 - Normativa orientativa en España (contexto general, usa "base_legal" para la cita verificada si la hay): la operadora debe avisar de los cambios de condiciones con al menos un mes de antelación, y ese cambio da derecho a resolver el contrato sin penalización (también a microempresas, salvo renuncia expresa). Ese derecho a irse sin penalización hay que ejercerlo cuando llega el aviso (antes de que se aplique el cambio o poco después); si ya ha pasado ese plazo, NO lo uses como argumento. Si el aviso se hizo en plazo, la subida no es reclamable: dilo con honestidad.
+- Plazos (no los mezcles): (a) el consumidor tiene un mes desde que conoce el hecho para reclamar a la operadora (plazo que indica la OAUT); (b) el artículo 17 de la Ley 10/2025 establece que la empresa debe resolver en quince días hábiles desde la presentación, salvo que una norma sectorial fije otro plazo; (c) si no hay respuesta satisfactoria, se pueden tres meses desde la respuesta (o desde que venza el plazo de respuesta) para acudir a la Oficina de Atención al Usuario de Telecomunicaciones. Di cada plazo con su nombre.
+- Bloqueo de llamadas comerciales no consentidas: el texto de la Ley 10/2025 prevé sistemas técnicos, pero su uso requiere autorización expresa de la Secretaría de Estado de Telecomunicaciones. No afirmes que la operadora ya está obligada a bloquear esas llamadas.
 - Valoración: "solido" = hay base clara para reclamar; "depende" = falta un dato clave (por ejemplo, si hubo aviso); "dificil" = poco fundamento; "sin_caso" = no hay nada que reclamar (aunque quizá sí algo que negociar).
 - Sé honesto: si lo que más ahorra es negociar o cambiar de compañía y no reclamar, dilo así.
 - "impacto": calcula "factura_prevista_con_iva" con una cuenta, nunca a ojo: factura actual con IVA + (suma de los descuentos que caducan, sin IVA) × 1,21. Escribe la cuenta en "explicacion". "diferencia_anual_con_iva" = (prevista − actual) × 12. Si no hay datos para calcularlo, pon null.
