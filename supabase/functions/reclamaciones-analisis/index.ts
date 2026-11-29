@@ -370,6 +370,59 @@ function corregirVosotros(a: any) {
   return a;
 }
 
+// Reglas que la IA puede saltarse aunque estén en el prompt: departamentos
+// inventados, la palabra "retención" y "próximos días" con fechas ya pasadas.
+const PROHIBIDO_EN_TEXTO = /\b(retenci[óo]n|fidelizaci[óo]n|departamento|responsable de|Mi Orange)\b/i;
+
+function problemasEnTextos(a: any): string[] {
+  const hoyMs = (() => { const [d, m, y] = hoyMadrid().split("/").map(Number); return new Date(y, m - 1, d).getTime(); })();
+  const problemas: string[] = [];
+  const campos: [string, unknown][] = [
+    ["borrador_respuesta_cliente", a.borrador_respuesta_cliente],
+    ["guion_llamada", a.guion_llamada],
+    ["recomendacion", a.recomendacion],
+  ];
+  for (const [campo, t] of campos) {
+    if (typeof t !== "string") continue;
+    const m = t.match(PROHIBIDO_EN_TEXTO);
+    if (m) problemas.push(`en ${campo} aparece "${m[0]}": no lo menciones; si hace falta un canal, di "el servicio de atención al cliente de tu operadora"`);
+    if (/próximos días/i.test(t)) {
+      const pasada = [...t.matchAll(/(\d{2})\/(\d{2})\/(\d{4})/g)].some((f) => new Date(+f[3], +f[2] - 1, +f[1]).getTime() < hoyMs);
+      if (pasada) problemas.push(`en ${campo} se dice "en los próximos días" junto a una fecha que ya ha pasado: para esa fecha di "caducó el DD/MM/AAAA"`);
+    }
+  }
+  return problemas;
+}
+
+/** Pide a la IA solo la corrección de los tres textos que leerá el cliente (sin documentos). Si falla, devuelve null. */
+async function corregirTextos(apiKey: string, a: any, problemas: string[], hoy: string, timeoutMs: number): Promise<any | null> {
+  const instr = `Corrige SOLO los tres textos de abajo, que forman parte de un análisis de facturas de telefonía en español. Hoy es ${hoy}.
+Problemas a arreglar:
+${problemas.map((p) => `- ${p}`).join("\n")}
+Mantén las mismas cifras, fechas, líneas y datos. No añadas hechos nuevos ni inventes departamentos, servicios o canales. Tutea. Texto plano, sin asteriscos ni emojis. Las fechas que aún no han pasado pueden seguir con "en los próximos días"; las que ya pasaron, no.
+Responde SOLO con JSON: {"borrador_respuesta_cliente": "...", "guion_llamada": "...", "recomendacion": "..."}
+
+borrador_respuesta_cliente: ${JSON.stringify(a.borrador_respuesta_cliente ?? "")}
+guion_llamada: ${JSON.stringify(a.guion_llamada ?? "")}
+recomendacion: ${JSON.stringify(a.recomendacion ?? "")}`;
+  try {
+    const rr = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+      body: JSON.stringify({ model: MODELO, max_tokens: 6000, messages: [{ role: "user", content: instr }] }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!rr.ok) return null;
+    const dd = await rr.json();
+    const texto = (dd.content || []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("\n");
+    const limpio = texto.replace(/```json|```/g, "").trim();
+    return JSON.parse(limpio.slice(limpio.indexOf("{"), limpio.lastIndexOf("}") + 1));
+  } catch (e) {
+    console.error("[analisis] corrección de textos falló:", (e as Error).message);
+    return null;
+  }
+}
+
 async function analizar(sb: any, s: any) {
   const t0 = Date.now();
   console.log(`[analisis] ${s.id} inicio`);
@@ -456,6 +509,20 @@ async function analizar(sb: any, s: any) {
     // No se reintenta con la IA: una llamada ya tarda ~90 s y otra superaría el límite del servidor.
     a = corregirVosotros(a);
 
+    // Si la IA se ha saltado una regla, se corrigen solo los textos del cliente si cabe en el tiempo del servidor;
+    // si no, el análisis se entrega marcado para revisar a mano.
+    const problemas = problemasEnTextos(a);
+    if (problemas.length) {
+      const restante = 125_000 - (Date.now() - t0);
+      const corr = restante > 25_000 ? await corregirTextos(apiKey, a, problemas, hoyMadrid(), Math.min(restante, 60_000)) : null;
+      if (corr && typeof corr.borrador_respuesta_cliente === "string" && typeof corr.guion_llamada === "string" && typeof corr.recomendacion === "string") {
+        a = corregirVosotros({ ...a, borrador_respuesta_cliente: corr.borrador_respuesta_cliente, guion_llamada: corr.guion_llamada, recomendacion: corr.recomendacion });
+        a.revision_automatica = problemas;
+      } else {
+        a.revision_pendiente = problemas;
+      }
+    }
+
     // La cuenta del impacto la hace el programa, no la IA
     const imp = a.impacto || (a.impacto = {});
     const caducan = (Array.isArray(a.descuentos) ? a.descuentos : []).filter((d: any) => d && d.caduca_pronto && typeof d.importe_mensual_sin_iva === "number");
@@ -509,6 +576,7 @@ function htmlAnalisis(s: any, a: any, omitidos: string[]) {
   ${sec("Fechas para recordatorios", lista(a.fechas_recordatorio, (x) => `${esc(x.fecha)}: ${esc(x.motivo)}`))}
   ${omitidos.length ? `<p style="color:#9A3412">No se han podido leer: ${esc(omitidos.join(", "))}</p>` : ""}
   ${a.guion_llamada ? `<h3 style="margin:26px 0 8px;font-size:16px">Guion para llamar a la compañía</h3><div style="white-space:pre-wrap;padding:14px 16px;border:1px solid #E1E5E1;border-radius:10px;background:#F6F7F4">${esc(a.guion_llamada)}</div>` : ""}
+  ${a.revision_pendiente ? `<p style="padding:10px 12px;background:#FFF4E5;border-radius:8px;color:#9A3412"><strong>Revisa a mano antes de enviar:</strong> ${esc(a.revision_pendiente.join(" · "))}</p>` : ""}
   <h3 style="margin:26px 0 8px;font-size:16px">Borrador de respuesta al cliente</h3>
   <p style="margin:0 0 8px;font-size:13px;color:#55625D">Revísalo, corrige lo que haga falta y envíalo respondiendo a este correo (la respuesta va al cliente).</p>
   <div style="white-space:pre-wrap;padding:14px 16px;border:1px solid #E1E5E1;border-radius:10px;background:#fff">${esc(a.borrador_respuesta_cliente)}</div>
