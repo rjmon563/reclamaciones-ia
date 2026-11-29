@@ -366,13 +366,21 @@ async function analizar(sb: any, s: any) {
       console.error("[analisis] base legal BOE falló por completo:", (e as Error).message);
     }
 
+    console.log(`[analisis] ${s.id} base legal terminada a los ${Math.round((Date.now() - t0) / 1000)} s`);
+
     // Descargar documentos
     const bloques: any[] = [];
     const omitidos: string[] = [];
     let total = 0;
     for (const ruta of (s.archivos ?? []) as string[]) {
       const nombre = ruta.split("/").pop() ?? ruta;
-      const { data: blob, error } = await sb.storage.from(BUCKET).download(ruta);
+      console.log(`[analisis] ${s.id} descargando ${nombre} a los ${Math.round((Date.now() - t0) / 1000)} s`);
+      // Límite de 40 s por documento: si la descarga se queda colgada, el análisis falla con aviso en vez de quedarse en curso
+      const { data: blob, error } = await Promise.race([
+        sb.storage.from(BUCKET).download(ruta),
+        new Promise<{ data: null; error: Error }>((res) => setTimeout(() => res({ data: null, error: new Error("tiempo agotado descargando el documento") }), 40_000)),
+      ]) as any;
+      console.log(`[analisis] ${s.id} descargado ${nombre} (${blob ? blob.size : "sin datos"} bytes) a los ${Math.round((Date.now() - t0) / 1000)} s${error ? ` error: ${error.message}` : ""}`);
       if (error || !blob) { omitidos.push(nombre); continue; }
       const bytes = new Uint8Array(await blob.arrayBuffer());
       if (total + bytes.length > MAX_BYTES) { omitidos.push(nombre); continue; }
