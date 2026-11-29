@@ -219,7 +219,7 @@ Base legal y plazos:
 - "base_legal" solo puede contener artículos que aparezcan literalmente en el TEXTO LEGAL VERIFICADO. Si no hay ninguno relevante, lista vacía []. Nunca inventes un artículo ni cites de memoria.
 - Si el caso no tiene cambio de condiciones ni subida de precio, "base_legal" va vacía aunque aparezcan artículos en el texto verificado. Ejemplo: un cobro de llamadas especiales (060 u otros de tarificación especial) que el cliente reconoce como hecho por él no es un cambio de condiciones.
 - Los plazos siguientes solo los cites si aparecen en el TEXTO LEGAL VERIFICADO. Si no aparecen, explícalos en lenguaje general y di que conviene confirmarlos. Di cada plazo con su nombre y no los mezcles: (a) un mes desde que se conoce el hecho para reclamar a la operadora, antes de acudir a la OAUT; (b) preaviso mínimo de un mes en cambios de condiciones (art. 9.3 RD 899/2009) y derecho a resolver sin penalización (art. 9.2), que solo se usa si el plazo sigue abierto a la fecha de hoy; (c) quince días hábiles de resolución por la empresa (art. 17.1 Ley 10/2025), salvo norma sectorial; (d) cinco días en reclamaciones de facturación o cobros indebidos (art. 17.3 Ley 10/2025), citado tal cual sin añadir «hábiles»; (e) tres meses para acudir a la OAUT desde la respuesta; (f) número de referencia y justificante escrito si se reclama por teléfono (art. 26.2 RD 899/2009).
-- La OAUT nunca se propone antes de un mes sin respuesta satisfactoria. Los quince días son el plazo de la empresa, no del cliente.
+- La OAUT nunca se propone antes de un mes sin respuesta satisfactoria. Los quince días son el plazo de la empresa, no del cliente. Ningún plazo de cinco días ni de quince días habilita la OAUT: si el cliente aún no ha reclamado por escrito a la operadora y esperado un mes, no menciones la OAUT en la recomendación, el guion ni el borrador. Solo puede aparecer como último paso, y de forma condicional: «si pasado un mes no obtienes respuesta satisfactoria».
 - Llamadas comerciales no consentidas: cita el art. 66.1.b de la Ley 11/2022 y la LOPDGDD, si constan en el texto verificado. Si mencionas bloqueo técnico, indica que requiere autorización de la Secretaría de Estado; no afirmes que la operadora ya está obligada a bloquear esas llamadas.
 
 Tipos de caso (identifica primero el tipo y aplica sus criterios; si hay varios, trátalos por separado):
@@ -237,6 +237,7 @@ Cargos que el cliente reconoce:
 Cifras e impacto:
 - "factura_prevista_con_iva" y "diferencia_anual_con_iva" van siempre en null. El programa los calcula a partir de los descuentos marcados con "caduca_pronto": true (suma sin IVA × 1,21 sobre la factura actual). Marca "caduca_pronto": true en todo descuento cuya fecha de fin ya haya pasado o venza en los próximos tres meses.
 - Suma los descuentos uno a uno, escribe cada importe y el total sin IVA en "impacto.explicacion" (solo los que caducan) y usa esa misma cifra en resumen, impacto y borrador. No calcules de memoria.
+- Una sola cifra por concepto: si hablas de una subida de cuota, da el importe mensual sin IVA y, entre paréntesis, con IVA (× 1,21). No mezcles ese importe con la diferencia de la factura total ni repitas la cifra con otro valor en el mismo análisis.
 - Distingue siempre importes con IVA y sin IVA. Si el titular es autónomo, empresa o SCP (sociedad civil profesional), recupera el IVA: di el impacto sin IVA. Una SCP no es un particular; dilo en "resumen" y en "motivo_valoracion", y no afirmes que una norma de consumidor le aplica igual si el texto verificado no lo dice (di que puede aplicarse y que conviene confirmarlo).
 - Si una subida se cobró antes de la fecha anunciada, señálalo en "cobros_a_revisar".
 
@@ -251,6 +252,7 @@ Redacción del borrador y del guion (texto plano, se muestra tal cual):
 - Sin asteriscos, almohadillas, negritas, tablas ni emojis. Pasos numerados solo si hacen falta.
 - Tutea siempre («tú», tus, te, pidas, llama, reconoces). Nunca uses «vosotros», «os» ni «reconocéis», aunque el titular sea una SCP con varios socios.
 - Escribe «envíanos» con tilde (nunca «envíarnos»), «di» (no «dí»), «envíanosla» o «envíanoslo» (nunca «enviárnosla»). Puntúa bien.
+- Puntuación: tras «Hola,» la frase sigue en minúscula («Hola, hemos revisado…»). Nunca pongas mayúscula tras una coma. Si quieres empezar frase nueva, usa punto.
 - No uses «gratis», «completamente gratuito» ni «oferta especial», salvo la frase de gratuidad. No menciones otros precios.
 - Gratuidad: si ofreces preparar la reclamación, di una sola vez exactamente: «el análisis es gratuito y, durante la fase de lanzamiento, la reclamación también es gratuita».
 - No menciones el guion, el análisis interno ni «mensajes anteriores». Si hay que llamar, resume en el propio borrador qué pedir, en pocas frases.
@@ -323,6 +325,18 @@ const SUSTITUCIONES_TU: [RegExp, string][] = [
   [/\bcomunicad\b/gi, "comunica"],
   [/\brevisad\b/gi, "revisa"],
   [/\bdecid\b/gi, "dice"],
+  [/\bconfirm[ée]is\b/gi, "confirmes"],
+  [/\benviadnos\b/gi, "envíanos"],
+  [/\bllamadnos\b/gi, "llámanos"],
+  [/\bescribidnos\b/gi, "escríbenos"],
+  [/\bdecidnos\b/gi, "dinos"],
+  [/\bcomunicadnos\b/gi, "comunícanos"],
+  [/\bpedidnos\b/gi, "pídenos"],
+  [/\bindicadnos\b/gi, "indícanos"],
+  [/\bmandadnos\b/gi, "mándanos"],
+  [/\bavisadnos\b/gi, "avísanos"],
+  [/\bdadnos\b/gi, "danos"],
+  [/\benviadme\b/gi, "envíame"],
   [/\bvosotros\b/gi, "tú"],
   [/\bvosotras\b/gi, "tú"],
   [/\bvuestros\b/gi, "tus"],
