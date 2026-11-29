@@ -238,9 +238,11 @@ Cargos que el cliente reconoce:
 Cifras e impacto:
 - "factura_prevista_con_iva" y "diferencia_anual_con_iva" van siempre en null. El programa los calcula a partir de los descuentos marcados con "caduca_pronto": true (suma sin IVA × 1,21 sobre la factura actual). Marca "caduca_pronto": true en todo descuento cuya fecha de fin ya haya pasado o venza en los próximos tres meses.
 - Suma los descuentos uno a uno, escribe cada importe y el total sin IVA en "impacto.explicacion" (solo los que caducan) y usa esa misma cifra en resumen, impacto y borrador. No calcules de memoria.
-- Fechas de fin frente a hoy: compara cada fecha de fin con la fecha de hoy que te damos. Si ya pasó, dilo en pasado («caducó el 28/11/2026»); nunca digas que caduca «en los próximos días» una fecha pasada. Solo usa «en los próximos días» para fechas futuras.
+- Fechas de fin frente a hoy: compara cada fecha de fin con la fecha de hoy que te damos. Si ya pasó, dilo en pasado («caducó el 28/11/2026»); nunca digas que caduca «en los próximos días» una fecha pasada. Solo usa «en los próximos días» para fechas futuras. Esta regla vale también para "guion_llamada" y "recomendacion", no solo para el borrador.
 - No inventes servicios, departamentos, canales ni explicaciones de números. No menciones «retención», «Mi Orange» ni la naturaleza de un número (060, 1004...) si no consta en los documentos o en el texto verificado.
 - Una sola cifra por concepto: si hablas de una subida de cuota, da el importe mensual sin IVA y, entre paréntesis, con IVA (× 1,21). No mezcles ese importe con la diferencia de la factura total ni repitas la cifra con otro valor en el mismo análisis.
+- Prohibido calcular bases o desgloses que no consten impresos (por ejemplo, sumar descuentos de un mes para deducir cómo cambió la base de un servicio) y prohibido plantear hipótesis sobre cómo cambió un descuento. Si la factura no lo imprime, no lo digas.
+- Importes de descuento: escribe siempre "3 eur" con espacio, nunca "3eur".
 - Distingue siempre importes con IVA y sin IVA. Si el titular es autónomo, empresa o SCP (sociedad civil profesional), recupera el IVA: di el impacto sin IVA. Una SCP no es un particular; dilo en "resumen" y en "motivo_valoracion", y no afirmes que una norma de consumidor le aplica igual si el texto verificado no lo dice (di que puede aplicarse y que conviene confirmarlo).
 - Si una subida se cobró antes de la fecha anunciada, señálalo en "cobros_a_revisar".
 
@@ -248,7 +250,7 @@ Recordatorios:
 - "fechas_recordatorio" solo con fechas concretas DD/MM/AAAA, nunca anteriores a la de hoy. Incluye un aviso unas 3-4 semanas antes de que caduque cada descuento importante o termine una permanencia. Si no conoces la fecha, no crees el recordatorio y pide el dato.
 
 Derechos caducados:
-- El derecho a resolver sin penalización por cambio de condiciones solo es argumento si el aviso es reciente y el derecho sigue vigente a la fecha de hoy. Si ya ha pasado ese plazo, no lo uses como argumento en el borrador: como mucho di que el aviso llegó fuera de ese margen y céntrate en negociar o en la reclamación por facturación.
+- El derecho a resolver sin penalización por cambio de condiciones solo es argumento si el aviso es reciente y el derecho sigue vigente a la fecha de hoy. Si ya ha pasado ese plazo, no lo uses como argumento en el borrador, ni en "recomendacion" ni en "guion_llamada": como mucho di que el aviso llegó fuera de ese margen y céntrate en negociar o en la reclamación por facturación.
 - En "guion_llamada" usa solo datos reales del caso. No amenaces con irse si hay permanencia o penalización sin decir antes cuánto costaría; si puede irse sin penalización, díselo como argumento.
 
 Redacción del borrador y del guion (texto plano, se muestra tal cual):
@@ -357,6 +359,8 @@ function corregirVosotros(a: any) {
     for (const [re, rep] of SUSTITUCIONES_TU) {
       out = out.replace(re, (m) => (m[0] === m[0].toUpperCase() && m[0] !== m[0].toLowerCase() ? rep[0].toUpperCase() + rep.slice(1) : rep));
     }
+    // "3eur" → "3 eur" (espacio antes de la abreviatura)
+    out = out.replace(/(\d)eur\b/gi, "$1 eur");
     return out;
   };
   if (a && typeof a === "object") {
@@ -460,7 +464,7 @@ async function analizar(sb: any, s: any) {
       const suma = r2(caducan.reduce((t: number, d: any) => t + d.importe_mensual_sin_iva, 0));
       imp.factura_prevista_con_iva = r2(imp.factura_actual_con_iva + suma * 1.21);
       imp.diferencia_anual_con_iva = r2((imp.factura_prevista_con_iva - imp.factura_actual_con_iva) * 12);
-      imp.explicacion = `Cuenta: ${eur(imp.factura_actual_con_iva)} de la factura actual + ${eur(suma)} sin IVA de descuentos que caducan (${caducan.map((d: any) => `${d.nombre}${d.fecha_fin ? `, ${d.fecha_fin}` : ""}`).join("; ")}) × 1,21 = ${eur(imp.factura_prevista_con_iva)} al mes. Sin IVA son ${eur(suma)} más al mes. Estimación si la compañía no renueva nada.`;
+      imp.explicacion = `Cuenta: ${eur(imp.factura_actual_con_iva)} de la factura actual + ${eur(suma)} sin IVA de descuentos que caducan (${caducan.map((d: any) => `${d.nombre}${d.fecha_fin ? `, ${d.fecha_fin}` : ""}`).join("; ")}) × 1,21 = ${eur(imp.factura_prevista_con_iva)} al mes. Es la cifra si Orange no renueva ninguno de esos descuentos; no es un cobro ya confirmado.`;
     }
 
     await sb.from("reclamaciones_solicitudes").update({
