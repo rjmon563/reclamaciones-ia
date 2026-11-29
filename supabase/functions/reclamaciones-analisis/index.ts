@@ -245,6 +245,7 @@ Cifras e impacto:
 - Importes de descuento: escribe siempre "3 eur" con espacio, nunca "3eur".
 - Nunca escribas cifras con más de dos decimales ni el número de días entre dos fechas («33 días»): escribe las fechas.
 - En "cambios_precio", "diferencia_mensual_sin_iva" solo si la diferencia consta impresa en la factura; si no consta, pon null. Nada de netos ni bases calculadas.
+- Descuentos en porcentaje (30 %, 20 %…): "importe_mensual_sin_iva" solo si el importe en euros consta impreso en la factura; si no consta, pon null. Nunca lo deduzcas del porcentaje.
 - Distingue siempre importes con IVA y sin IVA. Si el titular es autónomo, empresa o SCP (sociedad civil profesional), recupera el IVA: di el impacto sin IVA. Una SCP no es un particular; dilo en "resumen" y en "motivo_valoracion", y no afirmes que una norma de consumidor le aplica igual si el texto verificado no lo dice (di que puede aplicarse y que conviene confirmarlo).
 - Si una subida se cobró antes de la fecha anunciada, señálalo en "cobros_a_revisar".
 
@@ -455,8 +456,13 @@ fechas_recordatorio: ${JSON.stringify(a.fechas_recordatorio ?? [])}`;
     if (!rr.ok) return null;
     const dd = await rr.json();
     const texto = (dd.content || []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("\n");
-    const limpio = texto.replace(/```json|```/g, "").trim();
-    return JSON.parse(limpio.slice(limpio.indexOf("{"), limpio.lastIndexOf("}") + 1));
+    const i = texto.indexOf("{");
+    const j = texto.lastIndexOf("}");
+    if (i < 0 || j < i) {
+      console.error(`[analisis] corrección sin JSON (stop_reason ${dd.stop_reason}). Inicio de la respuesta: ${texto.slice(0, 300)}`);
+      return null;
+    }
+    return JSON.parse(texto.slice(i, j + 1));
   } catch (e) {
     console.error("[analisis] corrección de textos falló:", (e as Error).message);
     return null;
@@ -555,7 +561,13 @@ async function analizar(sb: any, s: any) {
     if (problemas.length) {
       // El servidor corta a los 150 s; la corrección usa un modelo rápido y un margen de 5 s para cerrar el análisis
       const restante = 145_000 - (Date.now() - t0);
-      const corr = restante > 20_000 ? await corregirTextos(apiKey, a, problemas, hoyMadrid(), Math.min(restante - 5_000, 40_000)) : null;
+      // Hasta dos intentos mientras quede tiempo: si la respuesta no trae JSON, se vuelve a pedir una vez
+      let corr: any = null;
+      for (let intento = 0; intento < 2 && !corr; intento++) {
+        const quedan = 145_000 - (Date.now() - t0);
+        if (quedan <= 20_000) break;
+        corr = await corregirTextos(apiKey, a, problemas, hoyMadrid(), Math.min(quedan - 5_000, 40_000));
+      }
       const valido = corr && typeof corr.borrador_respuesta_cliente === "string" && typeof corr.guion_llamada === "string" && typeof corr.recomendacion === "string";
       if (valido) {
         const nuevo: any = { ...a, borrador_respuesta_cliente: corr.borrador_respuesta_cliente, guion_llamada: corr.guion_llamada, recomendacion: corr.recomendacion };
@@ -576,12 +588,14 @@ async function analizar(sb: any, s: any) {
     // La cuenta del impacto la hace el programa, no la IA
     const imp = a.impacto || (a.impacto = {});
     const caducan = (Array.isArray(a.descuentos) ? a.descuentos : []).filter((d: any) => d && d.caduca_pronto && typeof d.importe_mensual_sin_iva === "number");
+    const fuera = (Array.isArray(a.descuentos) ? a.descuentos : []).filter((d: any) => d && d.caduca_pronto && typeof d.importe_mensual_sin_iva !== "number");
+    const avisoFuera = fuera.length ? ` No entran en la cuenta porque su importe en euros no consta impreso en la factura: ${fuera.map((d: any) => d.nombre).join("; ")}.` : "";
     if (typeof imp.factura_actual_con_iva === "number" && caducan.length) {
       const r2 = (n: number) => Math.round(n * 100) / 100;
       const suma = r2(caducan.reduce((t: number, d: any) => t + d.importe_mensual_sin_iva, 0));
       imp.factura_prevista_con_iva = r2(imp.factura_actual_con_iva + suma * 1.21);
       imp.diferencia_anual_con_iva = r2((imp.factura_prevista_con_iva - imp.factura_actual_con_iva) * 12);
-      imp.explicacion = `Cuenta: ${eur(imp.factura_actual_con_iva)} de la factura actual + ${eur(suma)} sin IVA de descuentos que caducan (${caducan.map((d: any) => `${d.nombre}${d.fecha_fin ? `, ${d.fecha_fin}` : ""}`).join("; ")}) × 1,21 = ${eur(imp.factura_prevista_con_iva)} al mes. Es la cifra si Orange no renueva ninguno de esos descuentos; no es un cobro ya confirmado.`;
+      imp.explicacion = `Cuenta: ${eur(imp.factura_actual_con_iva)} de la factura actual + ${eur(suma)} sin IVA de descuentos que caducan (${caducan.map((d: any) => `${d.nombre}${d.fecha_fin ? `, ${d.fecha_fin}` : ""}`).join("; ")}) × 1,21 = ${eur(imp.factura_prevista_con_iva)} al mes.${avisoFuera} Es la cifra si Orange no renueva ninguno de esos descuentos; no es un cobro ya confirmado.`;
     }
 
     await sb.from("reclamaciones_solicitudes").update({
