@@ -1,4 +1,4 @@
-# ESTADO_ACTUAL — reclamacionesia.es (última actualización: 28 nov 2026)
+# ESTADO_ACTUAL — reclamacionesia.es (última actualización: 29 nov 2026)
 
 ## Técnico (web + backend) — estable, no tocar sin motivo
 
@@ -22,11 +22,13 @@ Todo esto se lleva y se actualiza en el proyecto de claude.ai "Reclamaciones IA"
 - `temas-contenido-pendientes.md` — banco de temas para futuros guiones.
 - `analisis-competencia-telefonia.md` — quién más hace algo parecido (conclusión: nadie está especializado solo en telefonía con este modelo; hueco libre).
 - `guia-estrategia-visibilidad.md` — acciones concretas sacadas de ese análisis (bio, nombrar operadores, gancho de guía gratuita, mostrar precio, etc.).
+- Infografía de Reclamaciones IA (29 nov): creada en formato vertical 1080×1350 con el texto de presentación; el paso 3 dice «Ahora mismo, es gratis». Pendiente: revisión visual y exportarla en 4:5 para programar en el feed (Metricool).
+- Bio de Instagram y TikTok: «reclamacionesia.es» (límite de caracteres); Facebook con el enlace completo. Perfil personal de Antonio Chacón: pendiente de decidir si se añade el enlace.
 
 Los vídeos y material gráfico que sí viven en este repo están en `media/` y `social/` (se suben aquí solo para tener una URL pública que Metricool pueda usar al programar).
 
 ## Qué NO tocar / ya resuelto
 
 - Avisos legales y ejemplos anonimizados: ya implementados en la web, no proponer añadirlos de nuevo.
-- Modelo de cobro: análisis gratis, 9€ solo si hay caso y se tramita la reclamación — ya decidido, no cambiar sin que Antonio lo pida explícitamente.
+- Modelo de cobro: por ahora (lanzamiento) todo es gratis. En textos, web y materiales no mencionar precio; decir «ahora mismo, es gratis». El cobro previsto (análisis gratis, 9€ solo si hay caso y se tramita la reclamación) no se cambia ni se anuncia sin que Antonio lo pida explícitamente.
 - Enfoque actual: solo telefonía e internet (móvil/fibra). Suministros (luz, gas, agua) es fase futura, no tocar todavía.
