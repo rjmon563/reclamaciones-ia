@@ -412,7 +412,7 @@ function problemasEnTextos(a: any): string[] {
     if (/hoy caduca|caduca hoy|caduca ahora|caducando ahora/i.test(t) && pasada) problemas.push(`en ${campo} se mezcla "caduca hoy" o "caducando ahora" con una fecha ya pasada: usa solo el pasado ("caducó el DD/MM/AAAA")`);
     const cifra = t.match(/\d+,\d{3,}/);
     if (cifra) problemas.push(`en ${campo} aparece la cifra "${cifra[0]}" con más de dos decimales: quítala o usa solo un importe impreso en la factura, con céntimos`);
-    const derivado = t.match(/\b(neto|netos|base imponible)\b/i);
+    const derivado = t.match(/\b(neto|netos|neta|netas|base imponible|tras descuentos)\b/i);
     if (derivado) problemas.push(`en ${campo} aparece "${derivado[0]}": no calcules netos ni bases; di solo lo que consta impreso`);
     const dias = t.match(/\b\d+\s+días\b/i);
     if (dias) problemas.push(`en ${campo} aparece "${dias[0]}": no cuentes días entre fechas; di las fechas. Si el plazo viene de una norma citada, déjalo tal cual`);
@@ -449,7 +449,7 @@ fechas_recordatorio: ${JSON.stringify(a.fechas_recordatorio ?? [])}`;
     const rr = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({ model: MODELO, max_tokens: 6000, messages: [{ role: "user", content: instr }] }),
+      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 6000, messages: [{ role: "user", content: instr }] }),
       signal: AbortSignal.timeout(timeoutMs),
     });
     if (!rr.ok) return null;
@@ -553,8 +553,9 @@ async function analizar(sb: any, s: any) {
     // si no, el análisis se entrega marcado para revisar a mano.
     const problemas = problemasEnTextos(a);
     if (problemas.length) {
-      const restante = 125_000 - (Date.now() - t0);
-      const corr = restante > 25_000 ? await corregirTextos(apiKey, a, problemas, hoyMadrid(), Math.min(restante, 60_000)) : null;
+      // El servidor corta a los 150 s; la corrección usa un modelo rápido y un margen de 5 s para cerrar el análisis
+      const restante = 145_000 - (Date.now() - t0);
+      const corr = restante > 20_000 ? await corregirTextos(apiKey, a, problemas, hoyMadrid(), Math.min(restante - 5_000, 40_000)) : null;
       const valido = corr && typeof corr.borrador_respuesta_cliente === "string" && typeof corr.guion_llamada === "string" && typeof corr.recomendacion === "string";
       if (valido) {
         const nuevo: any = { ...a, borrador_respuesta_cliente: corr.borrador_respuesta_cliente, guion_llamada: corr.guion_llamada, recomendacion: corr.recomendacion };
