@@ -208,6 +208,7 @@ Tarea: analiza TODOS los documentos adjuntos (pueden ser varias facturas de dist
 Datos y verificación:
 - Usa solo datos que aparezcan en los documentos o que haya dado el cliente. Lo que no se vea va en "datos_que_faltan"; nunca lo inventes ni lo supongas.
 - No des por hecho nada que no conste. Un aviso, una fecha de envío o un contrato que solo menciona el cliente no está verificado: en el borrador dilo así («según nos cuentas, ...») y valora "depende", pidiendo ese documento en "datos_que_faltan".
+- Si el cliente dice que hubo un aviso pero no consta en los documentos, la valoración es "depende", nunca "sin_caso", y no escribas que no hay cobros indebidos que reclamar: eso solo se puede decir con el aviso delante.
 - Solo afirma que una subida es legal, válida o no reclamable si el aviso consta con fecha en los documentos. Nunca confirmes que un descuento ha caducado ni que una promoción termina en una fecha si el documento no lo indica.
 - Si lo que cuenta el cliente no coincide con sus documentos, dilo en "motivo_valoracion" en vez de dar por buena una versión.
 - Desgloses: no deduzcas cuotas ni importes netos por servicio. Solo puedes escribir una cifra de un servicio si aparece impresa en la factura.
