@@ -243,11 +243,13 @@ Cifras e impacto:
 - Una sola cifra por concepto: si hablas de una subida de cuota, da el importe mensual sin IVA y, entre paréntesis, con IVA (× 1,21). No mezcles ese importe con la diferencia de la factura total ni repitas la cifra con otro valor en el mismo análisis.
 - Prohibido calcular bases o desgloses que no consten impresos (por ejemplo, sumar descuentos de un mes para deducir cómo cambió la base de un servicio) y prohibido plantear hipótesis sobre cómo cambió un descuento. Si la factura no lo imprime, no lo digas.
 - Importes de descuento: escribe siempre "3 eur" con espacio, nunca "3eur".
+- Nunca escribas cifras con más de dos decimales ni el número de días entre dos fechas («33 días»): escribe las fechas.
+- En "cambios_precio", "diferencia_mensual_sin_iva" solo si la diferencia consta impresa en la factura; si no consta, pon null. Nada de netos ni bases calculadas.
 - Distingue siempre importes con IVA y sin IVA. Si el titular es autónomo, empresa o SCP (sociedad civil profesional), recupera el IVA: di el impacto sin IVA. Una SCP no es un particular; dilo en "resumen" y en "motivo_valoracion", y no afirmes que una norma de consumidor le aplica igual si el texto verificado no lo dice (di que puede aplicarse y que conviene confirmarlo).
 - Si una subida se cobró antes de la fecha anunciada, señálalo en "cobros_a_revisar".
 
 Recordatorios:
-- "fechas_recordatorio" solo con fechas concretas DD/MM/AAAA, nunca anteriores a la de hoy. Incluye un aviso unas 3-4 semanas antes de que caduque cada descuento importante o termine una permanencia. Si no conoces la fecha, no crees el recordatorio y pide el dato.
+- "fechas_recordatorio" solo con fechas concretas DD/MM/AAAA y siempre posteriores a hoy (nunca hoy ni fechas pasadas). Incluye un aviso unas 3-4 semanas antes de que caduque cada descuento importante o termine una permanencia que siga vigente. Si el descuento ya caducó, no crees recordatorio para él. El motivo nunca dice «hoy caduca» ni «caduca ahora». Si no conoces la fecha, no crees el recordatorio y pide el dato.
 
 Derechos caducados:
 - El derecho a resolver sin penalización por cambio de condiciones solo es argumento si el aviso es reciente y el derecho sigue vigente a la fecha de hoy. Si ya ha pasado ese plazo, no lo uses como argumento en el borrador, ni en "recomendacion" ni en "guion_llamada": como mucho di que el aviso llegó fuera de ese margen y céntrate en negociar o en la reclamación por facturación.
@@ -371,40 +373,78 @@ function corregirVosotros(a: any) {
 }
 
 // Reglas que la IA puede saltarse aunque estén en el prompt: departamentos
-// inventados, la palabra "retención" y "próximos días" con fechas ya pasadas.
+// inventados, la palabra "retención", tiempos verbales con fechas pasadas,
+// cifras con más de dos decimales, netos o bases calculadas, cuentas de días
+// y recordatorios con fecha de hoy o pasada.
 const PROHIBIDO_EN_TEXTO = /\b(retenci[óo]n|fidelizaci[óo]n|departamento|responsable de|Mi Orange)\b/i;
 
+function fechasEn(t: string): number[] {
+  return [...t.matchAll(/(\d{2})\/(\d{2})\/(\d{4})/g)].map((f) => new Date(+f[3], +f[2] - 1, +f[1]).getTime());
+}
+
+/** Todos los textos que lee el cliente o que se muestran en el correo, con su nombre de campo. */
+function textosRevisables(a: any): [string, string][] {
+  const out: [string, string][] = [];
+  for (const campo of ["borrador_respuesta_cliente", "guion_llamada", "recomendacion"]) {
+    if (typeof a[campo] === "string") out.push([campo, a[campo]]);
+  }
+  if (typeof a.impacto?.explicacion === "string") out.push(["impacto.explicacion", a.impacto.explicacion]);
+  (Array.isArray(a.cambios_precio) ? a.cambios_precio : []).forEach((x: any, i: number) => {
+    for (const k of ["concepto", "antes", "despues", "comentario"]) {
+      if (typeof x?.[k] === "string") out.push([`cambios_precio[${i}].${k}`, x[k]]);
+    }
+  });
+  (Array.isArray(a.fechas_recordatorio) ? a.fechas_recordatorio : []).forEach((x: any, i: number) => {
+    if (typeof x?.motivo === "string") out.push([`fechas_recordatorio[${i}].motivo`, x.motivo]);
+  });
+  return out;
+}
+
 function problemasEnTextos(a: any): string[] {
-  const hoyMs = (() => { const [d, m, y] = hoyMadrid().split("/").map(Number); return new Date(y, m - 1, d).getTime(); })();
+  const [d0, m0, y0] = hoyMadrid().split("/").map(Number);
+  const hoyMs = new Date(y0, m0 - 1, d0).getTime();
   const problemas: string[] = [];
-  const campos: [string, unknown][] = [
-    ["borrador_respuesta_cliente", a.borrador_respuesta_cliente],
-    ["guion_llamada", a.guion_llamada],
-    ["recomendacion", a.recomendacion],
-  ];
-  for (const [campo, t] of campos) {
-    if (typeof t !== "string") continue;
+  for (const [campo, t] of textosRevisables(a)) {
     const m = t.match(PROHIBIDO_EN_TEXTO);
     if (m) problemas.push(`en ${campo} aparece "${m[0]}": no lo menciones; si hace falta un canal, di "el servicio de atención al cliente de tu operadora"`);
-    if (/próximos días/i.test(t)) {
-      const pasada = [...t.matchAll(/(\d{2})\/(\d{2})\/(\d{4})/g)].some((f) => new Date(+f[3], +f[2] - 1, +f[1]).getTime() < hoyMs);
-      if (pasada) problemas.push(`en ${campo} se dice "en los próximos días" junto a una fecha que ya ha pasado: para esa fecha di "caducó el DD/MM/AAAA"`);
-    }
+    const pasada = fechasEn(t).some((f) => f < hoyMs);
+    if (/próximos días/i.test(t) && pasada) problemas.push(`en ${campo} se dice "en los próximos días" junto a una fecha que ya ha pasado: para esa fecha di "caducó el DD/MM/AAAA"`);
+    if (/hoy caduca|caduca hoy|caduca ahora|caducando ahora/i.test(t) && pasada) problemas.push(`en ${campo} se mezcla "caduca hoy" o "caducando ahora" con una fecha ya pasada: usa solo el pasado ("caducó el DD/MM/AAAA")`);
+    const cifra = t.match(/\d+,\d{3,}/);
+    if (cifra) problemas.push(`en ${campo} aparece la cifra "${cifra[0]}" con más de dos decimales: quítala o usa solo un importe impreso en la factura, con céntimos`);
+    const derivado = t.match(/\b(neto|netos|base imponible)\b/i);
+    if (derivado) problemas.push(`en ${campo} aparece "${derivado[0]}": no calcules netos ni bases; di solo lo que consta impreso`);
+    const dias = t.match(/\b\d+\s+días\b/i);
+    if (dias) problemas.push(`en ${campo} aparece "${dias[0]}": no cuentes días entre fechas; di las fechas. Si el plazo viene de una norma citada, déjalo tal cual`);
   }
+  (Array.isArray(a.fechas_recordatorio) ? a.fechas_recordatorio : []).forEach((x: any, i: number) => {
+    const f = typeof x?.fecha === "string" ? fechasEn(x.fecha)[0] : undefined;
+    if (f === undefined) return;
+    const motivo = typeof x.motivo === "string" ? x.motivo : "";
+    if (f <= hoyMs) problemas.push(`fechas_recordatorio[${i}] tiene la fecha ${x.fecha}, que es hoy o ya ha pasado: quita ese recordatorio (solo se crean recordatorios con fecha futura)`);
+    else if (/hoy caduca|caduca hoy|caduca ahora/i.test(motivo)) problemas.push(`fechas_recordatorio[${i}] dice que el descuento «caduca hoy» o «ahora» pero la fecha es futura: corrige el motivo`);
+  });
   return problemas;
 }
 
 /** Pide a la IA solo la corrección de los tres textos que leerá el cliente (sin documentos). Si falla, devuelve null. */
 async function corregirTextos(apiKey: string, a: any, problemas: string[], hoy: string, timeoutMs: number): Promise<any | null> {
-  const instr = `Corrige SOLO los tres textos de abajo, que forman parte de un análisis de facturas de telefonía en español. Hoy es ${hoy}.
+  const instr = `Corrige SOLO los campos de abajo, que forman parte de un análisis de facturas de telefonía en español. Hoy es ${hoy}.
 Problemas a arreglar:
 ${problemas.map((p) => `- ${p}`).join("\n")}
-Mantén las mismas cifras, fechas, líneas y datos. No añadas hechos nuevos ni inventes departamentos, servicios o canales. Tutea. Texto plano, sin asteriscos ni emojis. Las fechas que aún no han pasado pueden seguir con "en los próximos días"; las que ya pasaron, no.
-Responde SOLO con JSON: {"borrador_respuesta_cliente": "...", "guion_llamada": "...", "recomendacion": "..."}
+Reglas:
+- Mantén las mismas líneas, fechas y datos reales. No añadas hechos nuevos ni inventes departamentos, servicios o canales. Tutea. Texto plano, sin asteriscos ni emojis.
+- Las fechas que ya pasaron se dicen en pasado («caducó el DD/MM/AAAA»). «En los próximos días» solo para fechas futuras.
+- No escribas cifras con más de dos decimales, netos, bases calculadas ni números de días entre fechas. Si una cifra no consta impresa en la factura, quítala.
+- En cambios_precio, "diferencia_mensual_sin_iva" va en null si esa diferencia no consta impresa.
+- En fechas_recordatorio solo fechas futuras (posteriores a hoy). Si una fecha ya pasó o es hoy, quita ese recordatorio.
+Responde SOLO con JSON: {"borrador_respuesta_cliente": "...", "guion_llamada": "...", "recomendacion": "...", "cambios_precio": [...mismo número de elementos que recibes...], "fechas_recordatorio": [...]}
 
 borrador_respuesta_cliente: ${JSON.stringify(a.borrador_respuesta_cliente ?? "")}
 guion_llamada: ${JSON.stringify(a.guion_llamada ?? "")}
-recomendacion: ${JSON.stringify(a.recomendacion ?? "")}`;
+recomendacion: ${JSON.stringify(a.recomendacion ?? "")}
+cambios_precio: ${JSON.stringify(a.cambios_precio ?? [])}
+fechas_recordatorio: ${JSON.stringify(a.fechas_recordatorio ?? [])}`;
   try {
     const rr = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
@@ -515,9 +555,18 @@ async function analizar(sb: any, s: any) {
     if (problemas.length) {
       const restante = 125_000 - (Date.now() - t0);
       const corr = restante > 25_000 ? await corregirTextos(apiKey, a, problemas, hoyMadrid(), Math.min(restante, 60_000)) : null;
-      if (corr && typeof corr.borrador_respuesta_cliente === "string" && typeof corr.guion_llamada === "string" && typeof corr.recomendacion === "string") {
-        a = corregirVosotros({ ...a, borrador_respuesta_cliente: corr.borrador_respuesta_cliente, guion_llamada: corr.guion_llamada, recomendacion: corr.recomendacion });
-        a.revision_automatica = problemas;
+      const valido = corr && typeof corr.borrador_respuesta_cliente === "string" && typeof corr.guion_llamada === "string" && typeof corr.recomendacion === "string";
+      if (valido) {
+        const nuevo: any = { ...a, borrador_respuesta_cliente: corr.borrador_respuesta_cliente, guion_llamada: corr.guion_llamada, recomendacion: corr.recomendacion };
+        if (Array.isArray(a.cambios_precio) && Array.isArray(corr.cambios_precio) && corr.cambios_precio.length === a.cambios_precio.length) {
+          nuevo.cambios_precio = a.cambios_precio.map((x: any, i: number) => ({ ...x, ...corr.cambios_precio[i] }));
+        }
+        if (Array.isArray(a.fechas_recordatorio) && Array.isArray(corr.fechas_recordatorio)) nuevo.fechas_recordatorio = corr.fechas_recordatorio;
+        a = corregirVosotros(nuevo);
+        // Segunda comprobación: lo que siga mal se entrega marcado para revisar a mano
+        const restantes = problemasEnTextos(a);
+        if (restantes.length) a.revision_pendiente = restantes;
+        else a.revision_automatica = problemas;
       } else {
         a.revision_pendiente = problemas;
       }
