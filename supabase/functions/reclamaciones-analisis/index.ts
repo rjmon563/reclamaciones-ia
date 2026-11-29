@@ -245,6 +245,7 @@ Cifras e impacto:
 - Importes de descuento: escribe siempre "3 eur" con espacio, nunca "3eur".
 - Nunca escribas cifras con más de dos decimales ni el número de días entre dos fechas («33 días»): escribe las fechas.
 - En "cambios_precio", "diferencia_mensual_sin_iva" solo si la diferencia consta impresa en la factura; si no consta, pon null. Nada de netos ni bases calculadas.
+- El "resumen" y "cambios_precio" usan la misma cifra para el mismo concepto: si el cambio es la cuota bruta, la bruta en los dos; si es la neta, la neta en los dos. Nunca mezcles ambas.
 - Descuentos en porcentaje (30 %, 20 %…): su importe en euros aparece impreso en el detalle de la factura, en una línea como «Descuento 30% 24 meses … -29,40». Pon en "importe_mensual_sin_iva" ese importe (sin signo) y cuéntalo en el impacto. Pon null solo si no aparece en ninguna página; nunca lo deduzcas del porcentaje.
 - En una subida de cuota, usa la cifra bruta impresa del concepto (la línea «Pack … » con su importe) y los descuentos impresos; no mezcles la cuota neta con la bruta.
 - Distingue siempre importes con IVA y sin IVA. Si el titular es autónomo, empresa o SCP (sociedad civil profesional), recupera el IVA: di el impacto sin IVA. Una SCP no es un particular; dilo en "resumen" y en "motivo_valoracion", y no afirmes que una norma de consumidor le aplica igual si el texto verificado no lo dice (di que puede aplicarse y que conviene confirmarlo).
@@ -387,7 +388,7 @@ function fechasEn(t: string): number[] {
 /** Todos los textos que lee el cliente o que se muestran en el correo, con su nombre de campo. */
 function textosRevisables(a: any): [string, string][] {
   const out: [string, string][] = [];
-  for (const campo of ["borrador_respuesta_cliente", "guion_llamada", "recomendacion"]) {
+  for (const campo of ["resumen", "borrador_respuesta_cliente", "guion_llamada", "recomendacion"]) {
     if (typeof a[campo] === "string") out.push([campo, a[campo]]);
   }
   if (typeof a.impacto?.explicacion === "string") out.push(["impacto.explicacion", a.impacto.explicacion]);
@@ -440,11 +441,12 @@ Reglas:
 - No escribas cifras con más de dos decimales, netos, bases calculadas ni números de días entre fechas. Si una cifra no consta impresa en la factura, quítala.
 - En cambios_precio, "diferencia_mensual_sin_iva" va en null si esa diferencia no consta impresa.
 - En fechas_recordatorio solo fechas futuras (posteriores a hoy). Si una fecha ya pasó o es hoy, quita ese recordatorio.
-Responde SOLO con JSON: {"borrador_respuesta_cliente": "...", "guion_llamada": "...", "recomendacion": "...", "cambios_precio": [...mismo número de elementos que recibes...], "fechas_recordatorio": [...]}
+Responde SOLO con JSON: {"borrador_respuesta_cliente": "...", "guion_llamada": "...", "recomendacion": "...", "resumen": "...", "cambios_precio": [...mismo número de elementos que recibes...], "fechas_recordatorio": [...]}
 
 borrador_respuesta_cliente: ${JSON.stringify(a.borrador_respuesta_cliente ?? "")}
 guion_llamada: ${JSON.stringify(a.guion_llamada ?? "")}
 recomendacion: ${JSON.stringify(a.recomendacion ?? "")}
+resumen: ${JSON.stringify(a.resumen ?? "")}
 cambios_precio: ${JSON.stringify(a.cambios_precio ?? [])}
 fechas_recordatorio: ${JSON.stringify(a.fechas_recordatorio ?? [])}`;
   try {
@@ -576,6 +578,7 @@ async function analizar(sb: any, s: any) {
           nuevo.cambios_precio = a.cambios_precio.map((x: any, i: number) => ({ ...x, ...corr.cambios_precio[i] }));
         }
         if (Array.isArray(a.fechas_recordatorio) && Array.isArray(corr.fechas_recordatorio)) nuevo.fechas_recordatorio = corr.fechas_recordatorio;
+        if (typeof corr.resumen === "string") nuevo.resumen = corr.resumen;
         a = corregirVosotros(nuevo);
         // Segunda comprobación: lo que siga mal se entrega marcado para revisar a mano
         const restantes = problemasEnTextos(a);
