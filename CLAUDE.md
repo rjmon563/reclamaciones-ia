@@ -28,5 +28,5 @@
 - Vídeos y material para redes: `media/`.
 - Programación de publicaciones: Metricool, cuenta `rjmon563@gmail.com` (TikTok, Instagram y Facebook de Reclamaciones IA conectados ahí).
 - Dominio `reclamacionesia.es` en OVHcloud (junto a `legajogestion.es`). Correos: `contacto@reclamacionesia.es` (clientes), `avisos@reclamacionesia.es` (automáticos).
-- Modelo de cobro: análisis gratis; 9€ solo si hay caso y se tramita la reclamación.
+- Modelo de cobro: análisis gratis; 9€ solo si hay caso y se tramita la reclamación. Por ahora (lanzamiento) todo es gratis: en textos, web y materiales no mencionar precio; decir «ahora mismo, es gratis».
 - El trabajo de contenido, estrategia de redes, guiones y captación orgánica (grupos de Facebook, X) se lleva en el proyecto de claude.ai "Reclamaciones IA" — ahí están los documentos `guiones-serie-facturas-tarifas.md`, `captacion-redes-quejas.md`, `temas-contenido-pendientes.md`, `analisis-competencia-telefonia.md` y `guia-estrategia-visibilidad.md`. Este repo es solo la parte técnica (web + backend).
