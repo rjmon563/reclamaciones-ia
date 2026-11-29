@@ -403,7 +403,7 @@ async function analizar(sb: any, s: any) {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
         body: JSON.stringify({ model: MODELO, max_tokens: 8000, messages: mensajes }),
-        signal: AbortSignal.timeout(150_000), // si la IA no responde en 2,5 min, el análisis falla con aviso en vez de quedarse colgado
+        signal: AbortSignal.timeout(110_000), // si la IA no responde en 110 s, el análisis falla con aviso (el plan Free corta a los 150 s)
       });
       console.log(`[analisis] ${s.id} respuesta IA ${rr.status} a los ${Math.round((Date.now() - t0) / 1000)} s`);
       if (!rr.ok) return { ok: false as const, status: rr.status, texto: await rr.text() };
