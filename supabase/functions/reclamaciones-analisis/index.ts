@@ -53,6 +53,8 @@ const PALABRAS_CLAVE_LEGAL = [
   "objeto de reclamación", "incumplimiento de obligaciones dinerarias",
   "posibilidad de inclusión en dichos sistemas", "cinco años desde la fecha de vencimiento",
 ];
+// Formas de vosotros que no deben aparecer en lo que lee el cliente
+const VOSOTROS = /\b(vosotros|vosotras|os|habéis|hicisteis|reconocéis|sabéis|tenéis|podéis|queréis|sois|dais|avisasteis|pedid|llamad|enviad|decid|comunicad|revisad|escribid|hacéis)\b/i;
 const MAX_ARTICULOS_POR_NORMA = 4;
 const MAX_CHARS_POR_NORMA = 4500; // cada norma tiene su propio presupuesto: ninguna se queda sin hueco aunque otra crezca
 const MAX_CHARS_TEXTO_LEGAL = 20000; // red de seguridad total (4 normas x 4.500 + margen)
@@ -333,27 +335,40 @@ async function analizar(sb: any, s: any) {
     }
     if (!bloques.length) return await fallo("no se ha podido leer ningún documento" + (omitidos.length ? `: ${omitidos.join(", ")}` : ""));
 
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
-      body: JSON.stringify({
-        model: MODELO,
-        max_tokens: 8000,
-        messages: [{ role: "user", content: [...bloques, { type: "text", text: INSTRUCCIONES(s, hoyMadrid(), omitidos, baseLegal) }] }],
-      }),
-    });
+    const llamarIA = async (mensajes: any[]) => {
+      const rr = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
+        body: JSON.stringify({ model: MODELO, max_tokens: 8000, messages: mensajes }),
+      });
+      if (!rr.ok) return { ok: false as const, status: rr.status, texto: await rr.text() };
+      const dd = await rr.json();
+      return { ok: true as const, texto: (dd.content || []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("\n") };
+    };
+    const parsear = (t: string) => {
+      const limpio = t.replace(/```json|```/g, "").trim();
+      return JSON.parse(limpio.slice(limpio.indexOf("{"), limpio.lastIndexOf("}") + 1));
+    };
+
+    const mensajeOriginal = [{ role: "user", content: [...bloques, { type: "text", text: INSTRUCCIONES(s, hoyMadrid(), omitidos, baseLegal) }] }];
+    const r = await llamarIA(mensajeOriginal);
     if (!r.ok) {
-      const t = await r.text();
-      if (/credit balance is too low/i.test(t)) return await fallo("la cuenta de Anthropic se ha quedado sin crédito (recarga en platform.claude.com)");
-      return await fallo(`la IA devolvió un error ${r.status}: ${t.slice(0, 300)}`);
+      if (/credit balance is too low/i.test(r.texto)) return await fallo("la cuenta de Anthropic se ha quedado sin crédito (recarga en platform.claude.com)");
+      return await fallo(`la IA devolvió un error ${r.status}: ${r.texto.slice(0, 300)}`);
     }
-    const data = await r.json();
-    const texto = (data.content || []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("\n");
     let a: any;
-    try {
-      const limpio = texto.replace(/```json|```/g, "").trim();
-      a = JSON.parse(limpio.slice(limpio.indexOf("{"), limpio.lastIndexOf("}") + 1));
-    } catch { return await fallo("la IA no devolvió un JSON válido"); }
+    try { a = parsear(r.texto); } catch { return await fallo("la IA no devolvió un JSON válido"); }
+
+    // Si los textos para el cliente usan formas de vosotros, se pide una corrección (una vez)
+    const textosCliente = (x: any) => `${x?.borrador_respuesta_cliente ?? ""}\n${x?.guion_llamada ?? ""}`;
+    if (VOSOTROS.test(textosCliente(a))) {
+      const r2 = await llamarIA([
+        ...mensajeOriginal,
+        { role: "assistant", content: r.texto },
+        { role: "user", content: "En los textos para el cliente (borrador_respuesta_cliente y guion_llamada) has usado formas de vosotros (os, habéis, reconocéis, hicisteis, llamad...). Reescribe el JSON completo corrigiendo SOLO eso: trata al cliente siempre de tú. Devuelve únicamente el JSON válido, sin texto fuera." },
+      ]);
+      if (r2.ok) { try { a = parsear(r2.texto); } catch { /* nos quedamos con la primera versión */ } }
+    }
 
     // La cuenta del impacto la hace el programa, no la IA
     const imp = a.impacto || (a.impacto = {});
