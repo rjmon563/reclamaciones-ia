@@ -77,6 +77,7 @@ async function llamarBoeConnector(body: Record<string, unknown>) {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}`, apikey: key },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(30_000), // sin tiempo límite, una respuesta colgada dejaba el análisis en curso para siempre
   });
   if (!r.ok) throw new Error(`boe-connector ${r.status}: ${(await r.text()).slice(0, 300)}`);
   return await r.json();
@@ -290,7 +291,56 @@ async function enviarCorreo(key: string, subject: string, html: string, replyTo?
   if (!r.ok) console.error("[analisis] Resend:", r.status, (await r.text()).slice(0, 300));
 }
 
+// Sustituciones de vosotros a tú, solo en los textos que lee el cliente.
+// Se aplican tal cual sobre el texto; si la palabra está en mayúscula, se respeta.
+const SUSTITUCIONES_TU: [RegExp, string][] = [
+  [/\breconoc[ée]is\b/gi, "reconoces"],
+  [/\bhicisteis\b/gi, "hiciste"],
+  [/\bavisasteis\b/gi, "avisaste"],
+  [/\bhab[ée]is\b/gi, "has"],
+  [/\bpod[ée]is\b/gi, "puedes"],
+  [/\bquer[ée]is\b/gi, "quieres"],
+  [/\bten[ée]is\b/gi, "tienes"],
+  [/\bsab[ée]is\b/gi, "sabes"],
+  [/\bhac[ée]is\b/gi, "haces"],
+  [/\benvi[ée]is\b/gi, "envíes"],
+  [/\bsois\b/gi, "eres"],
+  [/\bdais\b/gi, "das"],
+  [/\bllamad\b/gi, "llama"],
+  [/\bpedid\b/gi, "pide"],
+  [/\benviad\b/gi, "envía"],
+  [/\bescribid\b/gi, "escribe"],
+  [/\bcomunicad\b/gi, "comunica"],
+  [/\brevisad\b/gi, "revisa"],
+  [/\bdecid\b/gi, "dice"],
+  [/\bvosotros\b/gi, "tú"],
+  [/\bvosotras\b/gi, "tú"],
+  [/\bvuestros\b/gi, "tus"],
+  [/\bvuestras\b/gi, "tus"],
+  [/\bvuestro\b/gi, "tu"],
+  [/\bvuestra\b/gi, "tu"],
+  [/\bos\b/gi, "te"],
+];
+
+function corregirVosotros(a: any) {
+  const corregir = (t: unknown) => {
+    if (typeof t !== "string") return t;
+    let out = t;
+    for (const [re, rep] of SUSTITUCIONES_TU) {
+      out = out.replace(re, (m) => (m[0] === m[0].toUpperCase() && m[0] !== m[0].toLowerCase() ? rep[0].toUpperCase() + rep.slice(1) : rep));
+    }
+    return out;
+  };
+  if (a && typeof a === "object") {
+    a.borrador_respuesta_cliente = corregir(a.borrador_respuesta_cliente);
+    a.guion_llamada = corregir(a.guion_llamada);
+  }
+  return a;
+}
+
 async function analizar(sb: any, s: any) {
+  const t0 = Date.now();
+  console.log(`[analisis] ${s.id} inicio`);
   const { data: resendKey } = await sb.rpc("reclamaciones_resend_key");
   const fallo = async (motivo: string) => {
     console.error("[analisis] fallo:", motivo);
@@ -306,7 +356,8 @@ async function analizar(sb: any, s: any) {
     // Base legal verificada en vivo contra el BOE (si falla, seguimos sin ella)
     let baseLegal = "";
     try {
-      baseLegal = await obtenerBaseLegalVerificada();
+      // Diagnóstico: con el secreto SKIP_BOE=1 no se consulta el BOE en este paso
+      if (Deno.env.get("SKIP_BOE") !== "1") baseLegal = await obtenerBaseLegalVerificada();
     } catch (e) {
       console.error("[analisis] base legal BOE falló por completo:", (e as Error).message);
     }
@@ -340,7 +391,9 @@ async function analizar(sb: any, s: any) {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
         body: JSON.stringify({ model: MODELO, max_tokens: 8000, messages: mensajes }),
+        signal: AbortSignal.timeout(150_000), // si la IA no responde en 2,5 min, el análisis falla con aviso en vez de quedarse colgado
       });
+      console.log(`[analisis] ${s.id} respuesta IA ${rr.status} a los ${Math.round((Date.now() - t0) / 1000)} s`);
       if (!rr.ok) return { ok: false as const, status: rr.status, texto: await rr.text() };
       const dd = await rr.json();
       return { ok: true as const, texto: (dd.content || []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("\n") };
@@ -359,16 +412,9 @@ async function analizar(sb: any, s: any) {
     let a: any;
     try { a = parsear(r.texto); } catch { return await fallo("la IA no devolvió un JSON válido"); }
 
-    // Si los textos para el cliente usan formas de vosotros, se pide una corrección (una vez)
-    const textosCliente = (x: any) => `${x?.borrador_respuesta_cliente ?? ""}\n${x?.guion_llamada ?? ""}`;
-    if (VOSOTROS.test(textosCliente(a))) {
-      const r2 = await llamarIA([
-        ...mensajeOriginal,
-        { role: "assistant", content: r.texto },
-        { role: "user", content: "En los textos para el cliente (borrador_respuesta_cliente y guion_llamada) has usado formas de vosotros (os, habéis, reconocéis, hicisteis, llamad...). Reescribe el JSON completo corrigiendo SOLO eso: trata al cliente siempre de tú. Devuelve únicamente el JSON válido, sin texto fuera." },
-      ]);
-      if (r2.ok) { try { a = parsear(r2.texto); } catch { /* nos quedamos con la primera versión */ } }
-    }
+    // Formas de vosotros en los textos para el cliente: se corrigen en código.
+    // No se reintenta con la IA: una llamada ya tarda ~90 s y otra superaría el límite del servidor.
+    a = corregirVosotros(a);
 
     // La cuenta del impacto la hace el programa, no la IA
     const imp = a.impacto || (a.impacto = {});
