@@ -245,7 +245,8 @@ Cifras e impacto:
 - Importes de descuento: escribe siempre "3 eur" con espacio, nunca "3eur".
 - Nunca escribas cifras con más de dos decimales ni el número de días entre dos fechas («33 días»): escribe las fechas.
 - En "cambios_precio", "diferencia_mensual_sin_iva" solo si la diferencia consta impresa en la factura; si no consta, pon null. Nada de netos ni bases calculadas.
-- Descuentos en porcentaje (30 %, 20 %…): "importe_mensual_sin_iva" solo si el importe en euros consta impreso en la factura; si no consta, pon null. Nunca lo deduzcas del porcentaje.
+- Descuentos en porcentaje (30 %, 20 %…): su importe en euros aparece impreso en el detalle de la factura, en una línea como «Descuento 30% 24 meses … -29,40». Pon en "importe_mensual_sin_iva" ese importe (sin signo) y cuéntalo en el impacto. Pon null solo si no aparece en ninguna página; nunca lo deduzcas del porcentaje.
+- En una subida de cuota, usa la cifra bruta impresa del concepto (la línea «Pack … » con su importe) y los descuentos impresos; no mezcles la cuota neta con la bruta.
 - Distingue siempre importes con IVA y sin IVA. Si el titular es autónomo, empresa o SCP (sociedad civil profesional), recupera el IVA: di el impacto sin IVA. Una SCP no es un particular; dilo en "resumen" y en "motivo_valoracion", y no afirmes que una norma de consumidor le aplica igual si el texto verificado no lo dice (di que puede aplicarse y que conviene confirmarlo).
 - Si una subida se cobró antes de la fecha anunciada, señálalo en "cobros_a_revisar".
 
