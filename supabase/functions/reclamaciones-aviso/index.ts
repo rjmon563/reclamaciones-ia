@@ -84,7 +84,7 @@ Deno.serve(async (req) => {
       from: REMITENTE,
       to: [DESTINO],
       reply_to: s.email,
-      subject: `Nueva solicitud: ${s.operadora ?? "telefonía"} · ${TIPOS[s.tipo_cliente] ?? ""} · ${s.email}`,
+      subject: `Nueva solicitud: ${s.nombre ?? s.email} · ${s.operadora ?? "telefonía"} · ${TIPOS[s.tipo_cliente] ?? ""}`,
       html,
     }),
   });
