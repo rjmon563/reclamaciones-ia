@@ -79,9 +79,25 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
 header nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 header nav a.plain{color:var(--ink2);text-decoration:none;font-size:15px}
 @media (max-width:560px){header nav a.plain{display:none}}
+.txt-corto{display:none}
 @media (max-width:560px){
   .nav-pregunta{display:inline-flex!important;align-items:center;justify-content:center;min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--accent);color:var(--accent)!important;font-size:13px;font-weight:600}
+  /* Cabecera fija en una sola fila: en móvil ocupaba 168 px de pantalla */
+  header.top .wrap{flex-wrap:nowrap;gap:8px;padding-top:8px;padding-bottom:8px}
+  .logo{font-size:16px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  header nav{flex-wrap:nowrap;gap:8px;flex-shrink:0}
+  header nav .nav-pregunta{padding:0 12px}
+  header nav .nav-analizar{min-height:38px!important;padding:0 12px;font-size:13px!important}
+  .txt-largo{display:none}
+  .txt-corto{display:inline}
 }
+@media (max-width:370px){
+  header.top .wrap{padding-left:12px;padding-right:12px;gap:6px}
+  .logo{font-size:15px}
+  header nav{gap:6px}
+  header nav .nav-pregunta,header nav .nav-analizar{padding:0 10px}
+}
+@media (max-width:340px){.logo{font-size:14px}}
 
 /* hero */
 .hero{display:flex;flex-wrap:wrap;gap:44px;align-items:flex-start;padding-top:56px;padding-bottom:64px}
@@ -183,8 +199,8 @@ footer a{color:#C9D0CB}
       <a class="plain" href="#como">Cómo funciona</a>
       <a class="plain" href="#precio">Precio</a>
       <a class="plain" href="#guia">Guía gratis</a>
-      <a class="plain nav-pregunta" href="#pregunta">Haz tu consulta</a>
-      <a class="btn" href="#analizar" style="min-height:44px;font-size:15px">Analizar mi factura</a>
+      <a class="plain nav-pregunta" href="#pregunta"><span class="txt-largo">Haz tu consulta</span><span class="txt-corto">Consulta</span></a>
+      <a class="btn nav-analizar" href="#analizar" style="min-height:44px;font-size:15px"><span class="txt-largo">Analizar mi factura</span><span class="txt-corto">Analizar</span></a>
     </nav>
   </div>
 </header>
@@ -253,12 +269,12 @@ footer a{color:#C9D0CB}
 
         <label class="check">
           <input type="checkbox" id="acepto" required>
-          <span>Acepto que usen mis facturas solo para analizar mi caso, según la <a href="aviso-legal.html" target="_blank" rel="noopener">política de privacidad</a>.</span>
+          <span>Acepto que uséis mis facturas solo para analizar mi caso, según la <a href="aviso-legal.html" target="_blank" rel="noopener">política de privacidad</a>.</span>
         </label>
 
         <label class="check">
           <input type="checkbox" id="recordatorios">
-          <span>Quiero que me avises antes de que caduquen mis descuentos o permanencias <span style="color:var(--muted)">(opcional, puedes darte de baja cuando quieras)</span>.</span>
+          <span>Quiero que me aviséis antes de que caduquen mis descuentos o permanencias <span style="color:var(--muted)">(opcional, puedes darte de baja cuando quieras)</span>.</span>
         </label>
 
         <div class="trampa" aria-hidden="true"><label>No rellenes este campo <input type="text" id="web" tabindex="-1" autocomplete="off"></label></div>
@@ -345,8 +361,8 @@ footer a{color:#C9D0CB}
     <div class="wrap sec">
       <h2>Precio claro</h2>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
-        <div class="price alt"><strong>Análisis de factura</strong><span class="display">Gratis</span><p>Te decimos qué ha cambiado, cuánto pagas de más y si hay caso. Si no lo hay, te lo decimos y no pagas nada.</p></div>
-        <div class="price main"><span class="pill pill-warn" style="margin-bottom:6px">Gratis durante el lanzamiento</span><strong>Reclamación completa</strong><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span class="display">Gratis</span><span style="color:#D5ECE6">ahora mismo</span></div><p>Carta formal, informe, dónde presentarla, avisos de plazo y ayuda si la empresa te la rechaza. Sin cuotas ni comisión sobre lo que recuperes.</p></div>
+        <div class="price alt"><strong>Análisis de factura</strong><span class="display">Gratis</span><p>Te decimos qué ha cambiado, cuánto pagas de más y si hay caso. Si no lo hay, también te lo decimos.</p></div>
+        <div class="price main"><strong>Reclamación completa</strong><div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap"><span class="display">Gratis</span><span style="color:#D5ECE6">ahora mismo</span></div><p>Carta formal, informe, dónde presentarla, avisos de plazo y ayuda si la empresa te la rechaza. Sin cuotas ni comisión sobre lo que recuperes.</p></div>
       </div>
     </div>
   </section>
