@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/guias/subida-tarifa-sin-aviso.html", "destination": "/subida-tarifa-sin-aviso", "permanent": true },
     { "source": "/ig", "destination": "/?utm_source=instagram&utm_medium=bio", "permanent": false },
     { "source": "/tt", "destination": "/?utm_source=tiktok&utm_medium=bio", "permanent": false },
     { "source": "/fb", "destination": "/?utm_source=facebook&utm_medium=pagina", "permanent": false },
@@ -9,6 +10,9 @@
     { "source": "/x", "destination": "/?utm_source=x&utm_medium=bio", "permanent": false },
     { "source": "/wa", "destination": "/?utm_source=whatsapp&utm_medium=mensaje", "permanent": false },
     { "source": "/guia", "destination": "/?utm_source=redes&utm_medium=guia#guia", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/subida-tarifa-sin-aviso", "destination": "/guias/subida-tarifa-sin-aviso.html" }
   ],
   "headers": [
     {
