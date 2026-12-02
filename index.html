@@ -187,10 +187,13 @@ section.band{background:var(--card);border-top:1px solid var(--line);border-bott
 footer{background:var(--ink);color:#C9D0CB}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;padding-top:32px;padding-bottom:32px;font-size:14px}
 footer a{color:#C9D0CB}
+.skip{position:absolute;left:-9999px;top:8px;background:#fff;color:#14201C;padding:10px 16px;border-radius:8px;z-index:100;font-weight:700}
+.skip:focus{left:16px;outline:3px solid #0F6B5C}
 </style>
 <script src="cookies.js" defer></script>
 </head>
 <body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
 
 <header class="top">
   <div class="wrap">
@@ -205,12 +208,13 @@ footer a{color:#C9D0CB}
   </div>
 </header>
 
-<main>
+<main id="contenido">
   <div class="wrap hero" id="analizar">
     <div class="hero-text">
       <span class="pill">Móvil, fibra y telefonía</span>
       <h1>¿Tu factura ha subido sin que nadie te avise?</h1>
       <p class="lead">Súbela y te decimos gratis si te están cobrando de más. Si hay caso, preparamos la reclamación contigo y te acompañamos hasta que la empresa responda.</p>
+      <p style="margin:0 0 18px;font-weight:600"><strong>La IA analiza tu factura.</strong> Una persona revisa el resultado antes de enviártelo.</p>
 
       <form id="form" class="card" novalidate>
         <label class="drop" id="drop" for="archivos">
