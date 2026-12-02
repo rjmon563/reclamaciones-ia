@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reclamaciones IA · ¿Te están cobrando de más?</title>
-<meta name="description" content="Sube tu factura de móvil o fibra y te decimos gratis si te están cobrando de más.">
+<title>Revisión gratis de tu factura de móvil y fibra | Reclamaciones IA</title>
+<meta name="description" content="¿Te han subido la factura del móvil o la fibra sin avisar? Súbela y una persona revisa gratis si te cobran de más y prepara la reclamación contigo.">
 <link rel="canonical" href="https://reclamacionesia.es/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -28,9 +28,24 @@
   "@context": "https://schema.org",
   "@graph": [
     {
+      "@type": "Organization",
+      "@id": "https://reclamacionesia.es/#marca",
+      "name": "Reclamaciones IA",
+      "url": "https://reclamacionesia.es/",
+      "logo": "https://reclamacionesia.es/apple-touch-icon.png",
+      "email": "contacto@reclamacionesia.es",
+      "founder": { "@type": "Person", "name": "Antonio Chacón Horrillo" },
+      "sameAs": [
+        "https://www.instagram.com/reclamacionesia",
+        "https://www.tiktok.com/@reclamacionesia",
+        "https://www.facebook.com/profile.php?id=1491398644050527"
+      ]
+    },
+    {
       "@type": "Service",
       "name": "Reclamaciones IA",
       "url": "https://reclamacionesia.es/",
+      "brand": { "@id": "https://reclamacionesia.es/#marca" },
       "description": "Revisión gratuita de facturas de móvil, fibra y telefonía para detectar subidas sin aviso, servicios no contratados y descuentos que caducan, y preparación de la reclamación.",
       "serviceType": "Revisión de facturas y reclamaciones de telecomunicaciones",
       "areaServed": { "@type": "Country", "name": "España" },
