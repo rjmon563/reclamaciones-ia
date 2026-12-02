@@ -1,24 +1,91 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
-    { "source": "/index.html", "destination": "/", "permanent": true },
-    { "source": "/ig", "destination": "/?utm_source=instagram&utm_medium=bio", "permanent": false },
-    { "source": "/tt", "destination": "/?utm_source=tiktok&utm_medium=bio", "permanent": false },
-    { "source": "/fb", "destination": "/?utm_source=facebook&utm_medium=pagina", "permanent": false },
-    { "source": "/grupos", "destination": "/?utm_source=facebook&utm_medium=grupos", "permanent": false },
-    { "source": "/x", "destination": "/?utm_source=x&utm_medium=bio", "permanent": false },
-    { "source": "/wa", "destination": "/?utm_source=whatsapp&utm_medium=mensaje", "permanent": false },
-    { "source": "/guia", "destination": "/?utm_source=redes&utm_medium=guia#guia", "permanent": false }
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/guias/:slug(subida-tarifa-sin-aviso|cobros-indebidos|cobros-despues-de-la-baja|penalizacion-permanencia|descuentos-que-caducan).html",
+      "destination": "/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/guias/index.html",
+      "destination": "/guias",
+      "permanent": true
+    },
+    {
+      "source": "/ig",
+      "destination": "/?utm_source=instagram&utm_medium=bio",
+      "permanent": false
+    },
+    {
+      "source": "/tt",
+      "destination": "/?utm_source=tiktok&utm_medium=bio",
+      "permanent": false
+    },
+    {
+      "source": "/fb",
+      "destination": "/?utm_source=facebook&utm_medium=pagina",
+      "permanent": false
+    },
+    {
+      "source": "/grupos",
+      "destination": "/?utm_source=facebook&utm_medium=grupos",
+      "permanent": false
+    },
+    {
+      "source": "/x",
+      "destination": "/?utm_source=x&utm_medium=bio",
+      "permanent": false
+    },
+    {
+      "source": "/wa",
+      "destination": "/?utm_source=whatsapp&utm_medium=mensaje",
+      "permanent": false
+    },
+    {
+      "source": "/guia",
+      "destination": "/?utm_source=redes&utm_medium=guia#guia",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/:slug(subida-tarifa-sin-aviso|cobros-indebidos|cobros-despues-de-la-baja|penalizacion-permanencia|descuentos-que-caducan)",
+      "destination": "/guias/:slug.html"
+    },
+    {
+      "source": "/guias",
+      "destination": "/guias/index.html"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://tracker.metricool.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.metricool.com; connect-src 'self' https://ndmabpncdembjnzfeisq.supabase.co https://*.metricool.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=()" }
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://tracker.metricool.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.metricool.com; connect-src 'self' https://ndmabpncdembjnzfeisq.supabase.co https://*.metricool.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=()"
+        }
       ]
     }
   ]
