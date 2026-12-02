@@ -51,7 +51,8 @@
       "@type": "BreadcrumbList",
       "itemListElement": [
         { "@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://reclamacionesia.es/" },
-        { "@type": "ListItem", "position": 2, "name": "Subida de tarifa sin aviso", "item": "https://reclamacionesia.es/subida-tarifa-sin-aviso" }
+        { "@type": "ListItem", "position": 2, "name": "Guías", "item": "https://reclamacionesia.es/guias" },
+        { "@type": "ListItem", "position": 3, "name": "Subida de tarifa sin aviso", "item": "https://reclamacionesia.es/subida-tarifa-sin-aviso" }
       ]
     },
     {
@@ -68,89 +69,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap">
-<style>
-:root{
-  --bg:#F6F7F4; --card:#FFFFFF; --ink:#14201C; --ink2:#33403B; --muted:#55625D;
-  --line:#E1E5E1; --accent:#0F6B5C; --accent-dk:#0B5246; --accent-soft:#E3F2EE;
-  --warn-bg:#FFF7ED; --warn-line:#F5CBA7; --warn:#9A3412;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
-a{color:var(--accent)}a:hover{color:var(--accent-dk)}
-a:focus-visible,.btn:focus-visible{outline:3px solid #0F6B5C;outline-offset:2px}
-h1,h2,.display{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;line-height:1.12;margin:0}
-.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--accent);color:#fff;font:inherit;font-weight:600;font-size:16px;text-decoration:none;cursor:pointer}
-.btn:hover{background:var(--accent-dk);color:#fff}
-.btn-alt{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
-.btn-alt:hover{background:var(--accent-soft);color:var(--accent-dk)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
-
-/* cabecera (igual que la portada) */
-header.top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
-.logo{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:21px;color:var(--ink);text-decoration:none}
-header nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-header nav a.plain{color:var(--ink2);text-decoration:none;font-size:15px}
-.txt-corto{display:none}
-@media (max-width:560px){
-  header nav a.plain{display:none}
-  .nav-pregunta{display:inline-flex!important;align-items:center;justify-content:center;min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid var(--accent);color:var(--accent)!important;font-size:13px;font-weight:600}
-  header.top .wrap{flex-wrap:nowrap;gap:8px;padding-top:8px;padding-bottom:8px}
-  .logo{font-size:16px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
-  header nav{flex-wrap:nowrap;gap:8px;flex-shrink:0}
-  header nav .nav-analizar{min-height:38px!important;padding:0 12px;font-size:13px!important}
-  .txt-largo{display:none}
-  .txt-corto{display:inline}
-}
-@media (max-width:370px){
-  header.top .wrap{padding-left:12px;padding-right:12px;gap:6px}
-  .logo{font-size:15px}
-  header nav{gap:6px}
-  header nav .nav-pregunta,header nav .nav-analizar{padding:0 10px}
-}
-@media (max-width:340px){.logo{font-size:14px}}
-
-/* guía */
-.migas{font-size:14px;color:var(--muted);padding-top:24px}
-.migas a{color:var(--muted)}
-article{max-width:760px;margin:0 auto;padding:20px 20px 64px;display:flex;flex-direction:column;gap:22px}
-article h1{font-size:clamp(2rem,5vw,2.9rem)}
-article h2{font-size:clamp(1.45rem,3vw,1.8rem);margin-top:18px}
-article h3{font-size:1.1rem;margin:0}
-article p,article li{font-size:17px;color:var(--ink2);margin:0}
-article ul,article ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
-.firma{font-size:14px;color:var(--muted)}
-.resumen{padding:22px;border-radius:18px;background:var(--accent-soft);border:1px solid #C7E3DB;display:flex;flex-direction:column;gap:10px}
-.resumen strong{color:var(--accent-dk)}
-.ley{margin:0;padding:18px 20px;border-left:4px solid var(--accent);background:var(--card);border-radius:0 14px 14px 0;font-size:16px;color:var(--ink2)}
-.ley cite{display:block;margin-top:8px;font-style:normal;font-size:14px;color:var(--muted)}
-.ojo{padding:18px 20px;border-radius:16px;background:var(--warn-bg);border:1px solid var(--warn-line)}
-.ojo p{color:#5B2A12}
-.pasos{list-style:none;padding:0;counter-reset:paso}
-.pasos li{counter-increment:paso;position:relative;padding:18px 18px 18px 64px;background:var(--card);border:1px solid var(--line);border-radius:16px}
-.pasos li::before{content:counter(paso);position:absolute;left:18px;top:18px;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
-.pasos h3{margin-bottom:6px}
-@media (max-width:560px){
-  .pasos li{padding:16px}
-  .pasos li::before{position:static;margin-bottom:10px}
-  article p,article li{font-size:16px}
-}
-.cta{padding:26px;border-radius:20px;background:var(--accent);color:#fff;display:flex;flex-direction:column;gap:14px}
-.cta h2{margin:0;color:#fff}
-.cta p{color:#E3F2EE}
-.cta .btn{background:#fff;color:var(--accent-dk);align-self:flex-start}
-.cta .btn:hover{background:var(--accent-soft)}
-.faq{display:flex;flex-direction:column;gap:6px;padding:20px}
-.faq p{font-size:16px}
-.fuentes li{font-size:15px}
-footer{background:var(--ink);color:#C9D0CB}
-footer .wrap{display:flex;flex-direction:column;gap:6px;padding-top:32px;padding-bottom:32px;font-size:14px}
-footer a{color:#A9B8B2}
-.skip{position:absolute;left:-9999px;top:8px;background:#fff;color:#14201C;padding:10px 16px;border-radius:8px;z-index:100;font-weight:700}
-.skip:focus{left:16px;outline:3px solid #0F6B5C}
-</style>
+<link rel="stylesheet" href="/guias/guia.css">
 <script src="/cookies.js" defer></script>
 </head>
 <body>
@@ -161,7 +80,7 @@ footer a{color:#A9B8B2}
     <a class="logo" href="/">Reclamaciones IA</a>
     <nav aria-label="Secciones">
       <a class="plain" href="/#como">Cómo funciona</a>
-      <a class="plain" href="/#guia">Guía gratis</a>
+      <a class="plain" href="/guias">Guías</a>
       <a class="plain nav-pregunta" href="/#pregunta"><span class="txt-largo">Haz tu consulta</span><span class="txt-corto">Consulta</span></a>
       <a class="btn nav-analizar" href="/#analizar" style="min-height:44px;font-size:15px"><span class="txt-largo">Analizar mi factura</span><span class="txt-corto">Analizar</span></a>
     </nav>
@@ -169,7 +88,7 @@ footer a{color:#A9B8B2}
 </header>
 
 <main id="contenido">
-  <div class="wrap migas"><a href="/">Inicio</a> › Subida de tarifa sin aviso</div>
+  <div class="wrap migas"><a href="/">Inicio</a> › <a href="/guias">Guías</a> › Subida de tarifa sin aviso</div>
 
   <article>
     <h1>¿Te han subido la tarifa del móvil o la fibra sin avisar? Esto es lo que puedes hacer</h1>
@@ -250,6 +169,14 @@ footer a{color:#A9B8B2}
       <p>No. Es información orientativa para que entiendas tus derechos y reclames de forma ordenada. Si tu caso es complejo, consulta con un abogado o con una asociación de consumidores.</p>
     </div>
 
+    <h2>Otras guías</h2>
+    <ul class="otras">
+      <li><a href="/cobros-indebidos">Cobros indebidos<span>Servicios que no has contratado</span></a></li>
+      <li><a href="/cobros-despues-de-la-baja">Cobros después de la baja<span>Qué hacer si te siguen cobrando</span></a></li>
+      <li><a href="/penalizacion-permanencia">Penalización por permanencia<span>Cuánto te pueden cobrar por irte</span></a></li>
+      <li><a href="/descuentos-que-caducan">Descuentos que caducan<span>Evita que tu factura se dispare</span></a></li>
+    </ul>
+
     <h2>Fuentes</h2>
     <ul class="fuentes">
       <li><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2022-10757#a67" target="_blank" rel="noopener">Ley 11/2022, General de Telecomunicaciones, artículo 67 (contratos)</a>, en el BOE.</li>
@@ -257,7 +184,7 @@ footer a{color:#A9B8B2}
       <li><a href="https://usuariosteleco.digital.gob.es/reclamaciones/telefonia-e-internet" target="_blank" rel="noopener">Oficina de Atención al Usuario de Telecomunicaciones: reclamaciones de telefonía e internet</a>.</li>
     </ul>
 
-    <p><a class="btn btn-alt" href="/">Volver al inicio</a></p>
+    <p><a class="btn btn-alt" href="/guias">Ver todas las guías</a></p>
   </article>
 </main>
 
