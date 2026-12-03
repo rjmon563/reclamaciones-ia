@@ -7,7 +7,7 @@
       "permanent": true
     },
     {
-      "source": "/guias/:slug(subida-tarifa-sin-aviso|cobros-indebidos|cobros-despues-de-la-baja|penalizacion-permanencia|descuentos-que-caducan).html",
+      "source": "/guias/:slug(subida-tarifa-sin-aviso|cobros-indebidos|cobros-despues-de-la-baja|penalizacion-permanencia|descuentos-que-caducan|reclamar-movistar).html",
       "destination": "/:slug",
       "permanent": true
     },
@@ -54,7 +54,7 @@
   ],
   "rewrites": [
     {
-      "source": "/:slug(subida-tarifa-sin-aviso|cobros-indebidos|cobros-despues-de-la-baja|penalizacion-permanencia|descuentos-que-caducan)",
+      "source": "/:slug(subida-tarifa-sin-aviso|cobros-indebidos|cobros-despues-de-la-baja|penalizacion-permanencia|descuentos-que-caducan|reclamar-movistar)",
       "destination": "/guias/:slug.html"
     },
     {
