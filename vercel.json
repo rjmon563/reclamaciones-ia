@@ -7,6 +7,11 @@
       "permanent": true
     },
     {
+      "source": "/aviso-legal.html",
+      "destination": "/aviso-legal",
+      "permanent": true
+    },
+    {
       "source": "/guias/:slug(subida-tarifa-sin-aviso|cobros-indebidos|cobros-despues-de-la-baja|penalizacion-permanencia|descuentos-que-caducan|reclamar-movistar).html",
       "destination": "/:slug",
       "permanent": true
@@ -60,6 +65,10 @@
     {
       "source": "/guias",
       "destination": "/guias/index.html"
+    },
+    {
+      "source": "/aviso-legal",
+      "destination": "/aviso-legal.html"
     }
   ],
   "headers": [

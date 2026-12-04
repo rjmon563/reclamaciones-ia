@@ -31,7 +31,7 @@
     var d = document.createElement('div');
     d.className = 'ck'; d.id = 'ck'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Aviso de cookies');
     d.innerHTML = '<p>Usamos cookies de analítica (Metricool) para saber cuánta gente visita la web y de dónde viene. ' +
-      'Solo se activan si aceptas. <a href="aviso-legal.html#cookies">Más información sobre las cookies</a>.</p>' +
+      'Solo se activan si aceptas. <a href="/aviso-legal#cookies">Más información sobre las cookies</a>.</p>' +
       '<div><button type="button" class="si">Aceptar</button><button type="button" class="no">Rechazar</button></div>';
     d.querySelector('.si').onclick = function () { guardar('si'); d.remove(); cargarMetricool(); };
     d.querySelector('.no').onclick = function () { guardar('no'); d.remove(); };
