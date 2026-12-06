@@ -3,7 +3,7 @@
 // Se llama desde la web justo después de insertar en reclamaciones_consultas,
 // con {id}. Genera un borrador de respuesta (tono cercano, humano) y lo manda
 // a contacto@ para que Antonio lo revise y conteste él, igual que en
-// reclamaciones-analisis: el cliente no recibe nada directamente de aquí.
+// reclamaciones-analisis. Al cliente solo le llega un acuse de recibo (respuesta en 24 h).
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -176,8 +176,35 @@ async function enviarCorreo(key: string, subject: string, html: string, replyTo?
   if (!r.ok) console.error("[consulta] Resend:", r.status, (await r.text()).slice(0, 300));
 }
 
+const RESPONDER_A = "contacto@reclamacionesia.es";
+
+async function enviarAcuseCliente(key: string, s: any) {
+  try {
+    const saludo = s.nombre ? `Hola, ${esc(s.nombre)}:` : "Hola:";
+    const html = `
+  <div style="font-family:Arial,sans-serif;color:#14201C;max-width:560px;line-height:1.5">
+    <p>${saludo}</p>
+    <p>Hemos recibido tu consulta.</p>
+    <p>Una persona de nuestro equipo la revisa y <strong>te respondemos en menos de 24 horas</strong> con lo que puedes hacer en tu caso.</p>
+    <p>Si quieres añadir algo o enviarnos tu factura, simplemente responde a este correo.</p>
+    <p>Un saludo,<br><strong>Reclamaciones IA</strong></p>
+    <p style="font-size:12px;color:#55625D;margin-top:24px">Información orientativa, no asesoramiento jurídico.</p>
+  </div>`;
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: "Reclamaciones IA <avisos@reclamacionesia.es>", to: [s.email], reply_to: RESPONDER_A, subject: "Hemos recibido tu consulta · Reclamaciones IA", html }),
+    });
+    if (!r.ok) console.error("[consulta] acuse cliente Resend:", r.status, (await r.text()).slice(0, 300));
+  } catch (e) {
+    console.error("[consulta] acuse cliente falló:", (e as Error).message);
+  }
+}
+
 async function responder(sb: any, s: any) {
   const { data: resendKey } = await sb.rpc("reclamaciones_resend_key");
+  // Acuse al cliente: se envía siempre, antes de preparar el borrador (si falla, no frena nada)
+  if (resendKey) await enviarAcuseCliente(resendKey, s);
   const fallo = async (motivo: string) => {
     console.error("[consulta] fallo:", motivo);
     await sb.from("reclamaciones_consultas").update({ respuesta_estado: "error", respuesta: { error: motivo } }).eq("id", s.id);
