@@ -36,8 +36,14 @@ const MAX_CHARS_TEXTO_LEGAL = 9000;
 function esc(v: unknown): string {
   return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 }
+// CORS: la web llama a esta función desde el navegador, que antes manda un OPTIONS.
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
 function json(status: number, body: unknown) {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 }
 function hoyMadrid(): string {
   return new Date().toLocaleDateString("es-ES", { timeZone: "Europe/Madrid", day: "2-digit", month: "2-digit", year: "numeric" });
@@ -146,6 +152,7 @@ Reglas importantes:
 - Sé honesto: si por lo que cuenta no parece que haya nada que reclamar, dilo con cercanía, no con un no seco, y explica por qué.`;
 
 Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json(405, { error: "method" });
   let id = "";
   try { id = String((await req.json()).id ?? ""); } catch { /* vacío */ }
