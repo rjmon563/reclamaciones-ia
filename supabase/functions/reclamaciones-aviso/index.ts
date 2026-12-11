@@ -22,6 +22,30 @@ function json(status: number, body: unknown) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 }
 
+// Aviso push al móvil por Telegram (además del correo a contacto@).
+// Necesita los secretos TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID en Supabase.
+// Si faltan o Telegram falla, no se frena nada: el correo sigue saliendo igual.
+async function avisarTelegram(texto: string) {
+  const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
+  const chat = Deno.env.get("TELEGRAM_CHAT_ID");
+  if (!token || !chat) { console.warn("[aviso] Telegram sin configurar"); return; }
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chat, text: texto, disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) console.error("[aviso] Telegram:", r.status, (await r.text()).slice(0, 300));
+  } catch (e) {
+    console.error("[aviso] Telegram falló:", (e as Error).message);
+  }
+}
+
+function horaMadrid(d: Date): string {
+  return d.toLocaleString("es-ES", { timeZone: "Europe/Madrid", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json(405, { error: "method" });
   let id = "";
@@ -89,6 +113,19 @@ Deno.serve(async (req) => {
     }),
   });
   const res = await r.json().catch(() => ({}));
+
+  // Push al móvil: sale aunque el correo haya fallado, para no perder la solicitud
+  const recibida = new Date(s.created_at);
+  const limite = new Date(recibida.getTime() + 24 * 60 * 60 * 1000);
+  await avisarTelegram([
+    "🔔 Nueva solicitud en la web",
+    `${s.nombre ?? "Sin nombre"} · ${s.operadora ?? "telefonía"} · ${TIPOS[s.tipo_cliente] ?? s.tipo_cliente ?? ""}`,
+    `Documentos: ${(s.archivos ?? []).length}`,
+    `Recibida: ${horaMadrid(recibida)}`,
+    `⏰ Contestar antes de: ${horaMadrid(limite)}`,
+    r.ok ? "El detalle y las facturas están en contacto@." : "⚠️ El correo a contacto@ ha fallado: mira la tabla de solicitudes en Supabase.",
+  ].join("\n"));
+
   if (!r.ok) { await liberar(); return json(502, { error: "resend", detail: res }); }
 
   // Confirmación al cliente (si falla, no anula el aviso interno)
