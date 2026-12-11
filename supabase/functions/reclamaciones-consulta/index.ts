@@ -174,6 +174,30 @@ Deno.serve(async (req) => {
   return json(202, { started: true });
 });
 
+// Aviso push al móvil por Telegram (además del correo a contacto@).
+// Necesita los secretos TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID en Supabase.
+// Si faltan o Telegram falla, no se frena nada: el correo sigue saliendo igual.
+async function avisarTelegram(texto: string) {
+  const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
+  const chat = Deno.env.get("TELEGRAM_CHAT_ID");
+  if (!token || !chat) { console.warn("[consulta] Telegram sin configurar"); return; }
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chat, text: texto, disable_web_page_preview: true }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!r.ok) console.error("[consulta] Telegram:", r.status, (await r.text()).slice(0, 300));
+  } catch (e) {
+    console.error("[consulta] Telegram falló:", (e as Error).message);
+  }
+}
+
+function horaMadrid(d: Date): string {
+  return d.toLocaleString("es-ES", { timeZone: "Europe/Madrid", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+}
+
 async function enviarCorreo(key: string, subject: string, html: string, replyTo?: string) {
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -209,6 +233,17 @@ async function enviarAcuseCliente(key: string, s: any) {
 }
 
 async function responder(sb: any, s: any) {
+  // Push al móvil nada más entrar la consulta (antes de la IA y del correo)
+  const recibida = new Date(s.created_at);
+  const limite = new Date(recibida.getTime() + 24 * 60 * 60 * 1000);
+  await avisarTelegram([
+    "💬 Nueva consulta rápida en la web",
+    `${s.nombre ?? "Sin nombre"} · sin factura`,
+    `Recibida: ${horaMadrid(recibida)}`,
+    `⏰ Contestar antes de: ${horaMadrid(limite)}`,
+    "El borrador de respuesta llega a contacto@ en 1-2 minutos.",
+  ].join("\n"));
+
   const { data: resendKey } = await sb.rpc("reclamaciones_resend_key");
   // Acuse al cliente: se envía siempre, antes de preparar el borrador (si falla, no frena nada)
   if (resendKey) await enviarAcuseCliente(resendKey, s);
