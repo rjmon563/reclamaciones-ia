@@ -23,12 +23,17 @@ function json(status: number, body: unknown) {
 }
 
 // Aviso push al móvil por Telegram (además del correo a contacto@).
-// Necesita los secretos TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID en Supabase.
+// Necesita el secreto TELEGRAM_BOT_TOKEN en Supabase; el chat de destino va fijo abajo.
 // Si faltan o Telegram falla, no se frena nada: el correo sigue saliendo igual.
+const TELEGRAM_CHAT_ANTONIO = "1026969754";
+
 async function avisarTelegram(texto: string) {
   const token = Deno.env.get("TELEGRAM_BOT_TOKEN");
-  const chat = Deno.env.get("TELEGRAM_CHAT_ID");
-  if (!token || !chat) { console.warn("[aviso] Telegram sin configurar"); return; }
+  // El chat de Antonio va fijo: no es secreto y así no depende de cómo se copie en Supabase.
+  const chat = TELEGRAM_CHAT_ANTONIO;
+  const chatEnv = Deno.env.get("TELEGRAM_CHAT_ID");
+  if (chatEnv && chatEnv.trim() !== chat) console.warn("[aviso] TELEGRAM_CHAT_ID en Supabase no coincide (termina en", chatEnv.trim().slice(-3), "); se usa el fijo");
+  if (!token) { console.warn("[aviso] Telegram sin configurar"); return; }
   try {
     const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
