@@ -12,7 +12,7 @@
       "permanent": true
     },
     {
-      "source": "/guias/:slug(subida-tarifa-sin-aviso|cobros-indebidos|cobros-despues-de-la-baja|penalizacion-permanencia|descuentos-que-caducan|reclamar-movistar).html",
+      "source": "/guias/:slug(subida-tarifa-sin-aviso|cobros-indebidos|cobros-despues-de-la-baja|penalizacion-permanencia|descuentos-que-caducan|reclamar-movistar|reclamar-vodafone|reclamar-orange).html",
       "destination": "/:slug",
       "permanent": true
     },
@@ -59,7 +59,7 @@
   ],
   "rewrites": [
     {
-      "source": "/:slug(subida-tarifa-sin-aviso|cobros-indebidos|cobros-despues-de-la-baja|penalizacion-permanencia|descuentos-que-caducan|reclamar-movistar)",
+      "source": "/:slug(subida-tarifa-sin-aviso|cobros-indebidos|cobros-despues-de-la-baja|penalizacion-permanencia|descuentos-que-caducan|reclamar-movistar|reclamar-vodafone|reclamar-orange)",
       "destination": "/guias/:slug.html"
     },
     {
