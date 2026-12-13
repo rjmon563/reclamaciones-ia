@@ -69,6 +69,10 @@
     {
       "source": "/aviso-legal",
       "destination": "/aviso-legal.html"
+    },
+    {
+      "source": "/marcar",
+      "destination": "/marcar.html"
     }
   ],
   "headers": [

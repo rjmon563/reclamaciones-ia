@@ -607,10 +607,33 @@ async function analizar(sb: any, s: any) {
       estado: "analizada",
     }).eq("id", s.id);
 
-    if (resendKey) await enviarCorreo(resendKey, `Borrador de análisis (${etiqueta(a.valoracion)}): ${s.email}`, htmlAnalisis(s, a, omitidos), s.email);
+    if (resendKey) await enviarCorreo(resendKey, `Borrador de análisis (${etiqueta(a.valoracion)}): ${s.email}`, htmlAnalisis(s, a, omitidos, await enlaceMarcar(sb, s.id)), s.email);
   } catch (e) {
     await fallo(String((e as Error).message || e));
   }
+}
+
+// Enlace firmado para marcar la solicitud como «caso en trámite» (ver reclamaciones-marcar).
+// Si falta la clave, devuelve "" y el correo sale igual, sin el botón.
+async function enlaceMarcar(sb: any, id: string): Promise<string> {
+  try {
+    const { data: clave } = await sb.rpc("reclamaciones_marcar_clave");
+    if (!clave) return "";
+    const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(clave)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const f = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(id.toLowerCase()));
+    const t = [...new Uint8Array(f)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    return `https://reclamacionesia.es/marcar?id=${id}&t=${t}`;
+  } catch {
+    return "";
+  }
+}
+
+function bloqueMarcar(url: string): string {
+  if (!url) return "";
+  return `<div style="margin:18px 0 0;padding:12px 14px;border:1px solid #0F6B5C;border-radius:10px;background:#E3F2EE">
+    <p style="margin:0 0 8px;font-size:14px"><strong>¿Hay caso y vas a tramitar la reclamación?</strong> Márcalo para que no se borre a los 3 meses.</p>
+    <a href="${url}" style="display:inline-block;padding:8px 16px;border-radius:999px;background:#0F6B5C;color:#fff;text-decoration:none;font-weight:bold;font-size:14px">Marcar como caso en trámite</a>
+  </div>`;
 }
 
 function etiqueta(v: string) {
@@ -621,7 +644,7 @@ function eur(n: unknown) {
   return typeof n === "number" && isFinite(n) ? n.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €" : "—";
 }
 
-function htmlAnalisis(s: any, a: any, omitidos: string[]) {
+function htmlAnalisis(s: any, a: any, omitidos: string[], urlMarcar = "") {
   const sec = (titulo: string, cuerpo: string) => cuerpo ? `<h3 style="margin:22px 0 8px;font-size:16px">${titulo}</h3>${cuerpo}` : "";
   const lista = (arr: any[], fn: (x: any) => string) => Array.isArray(arr) && arr.length ? `<ul style="margin:0;padding-left:20px">${arr.map((x) => `<li style="margin:4px 0">${fn(x)}</li>`).join("")}</ul>` : "";
   const colores: Record<string, string> = { solido: "#0B5246", depende: "#9A3412", dificil: "#55625D", sin_caso: "#55625D" };
@@ -632,6 +655,7 @@ function htmlAnalisis(s: any, a: any, omitidos: string[]) {
   <h2 style="margin:0 0 6px">Análisis de ${esc(s.email)}</h2>
   <p style="margin:0 0 14px"><span style="display:inline-block;padding:4px 12px;border-radius:999px;background:#F6F7F4;color:${colores[a.valoracion] ?? "#14201C"};font-weight:bold">${esc(etiqueta(a.valoracion))}</span> ${esc(a.motivo_valoracion)}</p>
   <p style="padding:12px 14px;background:#E3F2EE;border-radius:10px;margin:0">${esc(a.resumen)}</p>
+  ${bloqueMarcar(urlMarcar)}
   ${sec("Impacto", (imp.factura_actual_con_iva != null || imp.factura_prevista_con_iva != null) ? `<p style="margin:0">Factura actual: <strong>${eur(imp.factura_actual_con_iva)}</strong> → prevista: <strong>${eur(imp.factura_prevista_con_iva)}</strong>${imp.a_partir_de ? ` (desde ${esc(imp.a_partir_de)})` : ""}. Diferencia anual: <strong>${eur(imp.diferencia_anual_con_iva)}</strong> con IVA.<br>${esc(imp.explicacion)}</p>` : "")}
   ${sec("Cambios de precio", lista(a.cambios_precio, (x) => `<strong>${esc(x.concepto)}</strong>: ${esc(x.antes)} → ${esc(x.despues)}${x.desde ? ` desde ${esc(x.desde)}` : ""}${x.diferencia_mensual_sin_iva != null ? ` (${eur(x.diferencia_mensual_sin_iva)}/mes sin IVA)` : ""}. ${esc(x.comentario)}`))}
   ${sec("Descuentos", lista(a.descuentos, (x) => `${esc(x.nombre)}: ${eur(x.importe_mensual_sin_iva)}/mes sin IVA · fin: <strong style="color:${x.caduca_pronto ? "#9A3412" : "#14201C"}">${esc(x.fecha_fin ?? "—")}</strong>`))}
