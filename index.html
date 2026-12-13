@@ -141,6 +141,7 @@ form{display:flex;flex-direction:column;gap:14px;padding:20px;max-width:540px}
 .files button{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;min-height:32px;padding:0 6px;text-decoration:underline}
 label.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
 .tip{margin:-4px 0 0;font-size:13px;color:var(--ink2);background:var(--accent-soft);padding:10px 12px;border-radius:10px}
+.tip-privacidad{border-left:3px solid var(--accent);color:var(--accent-dk)}
 fieldset.choice{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 fieldset.choice legend{font-size:14px;font-weight:500;padding:0;margin-bottom:8px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
@@ -245,6 +246,7 @@ footer a{color:#C9D0CB}
         </label>
         <ul class="files" id="lista" aria-live="polite"></ul>
         <p class="tip">Consejo: el aviso de subida de precio suele ir en las páginas interiores de la factura. Si tienes el PDF, súbelo entero.</p>
+        <p class="tip tip-privacidad"><strong>Puedes tapar tu IBAN y tu nombre antes de subir la factura:</strong> no los necesitamos para analizar tu caso. Nos basta con los conceptos, importes, fechas, tu compañía y tu tarifa. Lo que sí necesitamos es tu correo, para enviarte el resultado.</p>
 
         <fieldset class="choice">
           <legend>¿Reclamas como…?</legend>
@@ -467,7 +469,7 @@ footer a{color:#C9D0CB}
   <div class="wrap sec" style="max-width:820px">
     <h2>Preguntas frecuentes</h2>
     <div class="card faq"><h3>¿Es asesoramiento jurídico?</h3><p>No. Te damos información y documentos para que reclames tú mismo, de forma ordenada. No prometemos resultados: te decimos con honestidad si tu caso es sólido, dudoso o difícil.</p></div>
-    <div class="card faq" id="privacidad"><h3>¿Qué haces con mis facturas?</h3><p>Solo las usamos para analizar tu caso. Se guardan en un almacén privado y no las vendemos ni las cedemos a nadie; solo las tratan los proveedores técnicos que necesitamos para prestar el servicio (almacenamiento, correo e inteligencia artificial), como se explica en el <a href="/aviso-legal">aviso legal</a>. Puedes pedir que las borremos cuando quieras escribiendo a contacto@reclamacionesia.es.</p></div>
+    <div class="card faq" id="privacidad"><h3>¿Qué haces con mis facturas?</h3><p>Solo las usamos para analizar tu caso. Se guardan en un almacén privado y no las vendemos ni las cedemos a nadie; solo las tratan los proveedores técnicos que necesitamos para prestar el servicio (almacenamiento, correo e inteligencia artificial), como se explica en el <a href="/aviso-legal">aviso legal</a>. Antes de subirlas puedes tapar tu IBAN y tu nombre: no los necesitamos para analizar tu caso. Puedes pedir que las borremos cuando quieras escribiendo a contacto@reclamacionesia.es.</p></div>
     <div class="card faq"><h3>¿Con qué compañías funciona?</h3><p>Con cualquier operadora de móvil, fibra o telefonía fija en España.</p></div>
     <div class="card faq"><h3>¿Tengo que explicar o redactar mi caso?</h3><p>No. Solo subes tus facturas, la de antes de la subida y la actual. Las comparamos concepto por concepto y te decimos qué ha cambiado. Si quieres, puedes añadir un comentario, pero no hace falta.</p></div>
     <div class="card faq"><h3>¿Qué ley me protege si me suben la tarifa sin avisar?</h3><p>La Ley 11/2022, General de Telecomunicaciones. Su artículo 67.8 obliga a tu operadora a avisarte al menos con un mes de antelación de cualquier cambio en el contrato y a dejarte ir sin coste adicional si no lo aceptas. Lo explicamos paso a paso en la <a href="/subida-tarifa-sin-aviso">guía sobre subidas de tarifa sin aviso</a>.</p></div>
