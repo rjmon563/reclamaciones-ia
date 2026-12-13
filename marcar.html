@@ -41,7 +41,8 @@
   var URL_FN = 'https://ndmabpncdembjnzfeisq.supabase.co/functions/v1/reclamaciones-marcar';
   var q = new URLSearchParams(location.search);
   var id = q.get('id') || '', t = q.get('t') || '';
-  var NOMBRES = { nueva: 'sin analizar', analizada: 'analizada, sin caso', en_tramite: 'caso en trámite' };
+  var NOMBRES = { nueva: 'sin analizar', analizada: 'analizada', sin_caso: 'sin caso', con_caso: 'caso en trámite', pagada: 'pagada' };
+  var EN_TRAMITE = 'con_caso';
   var $ = function (x) { return document.getElementById(x); };
   $('idCorto').textContent = id ? id.slice(0, 8) : '—';
   // Quita el token de la barra de direcciones (y del historial) una vez leído
@@ -50,8 +51,8 @@
   function pintar(estado) {
     $('estado').textContent = NOMBRES[estado] || estado;
     $('acciones').hidden = false;
-    $('bMarcar').hidden = estado === 'en_tramite';
-    $('bDesmarcar').hidden = estado !== 'en_tramite';
+    $('bMarcar').hidden = estado === EN_TRAMITE;
+    $('bDesmarcar').hidden = estado !== EN_TRAMITE;
   }
   function error(texto) { $('msg').className = 'msg error'; $('msg').textContent = texto; }
 

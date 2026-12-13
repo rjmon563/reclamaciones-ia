@@ -10,8 +10,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const ORIGEN = "https://reclamacionesia.es";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const SIN_CASO = ["nueva", "analizada"];
-const EN_TRAMITE = "en_tramite";
+const SIN_CASO = ["nueva", "analizada", "sin_caso"];
+const EN_TRAMITE = "con_caso"; // valor ya admitido por la tabla (check reclamaciones_solicitudes_estado_check)
 
 const CORS = {
   "Access-Control-Allow-Origin": ORIGEN,
