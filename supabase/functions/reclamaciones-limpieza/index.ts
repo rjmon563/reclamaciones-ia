@@ -2,15 +2,15 @@
 // La lanza cada noche una tarea de pg_cron (ver la migración 20261213000000).
 //
 // Qué borra:
-//  - Solicitudes SIN caso: estado «nueva» o «analizada» y análisis hecho hace más de 3 meses
+//  - Solicitudes SIN caso: estado «nueva», «analizada» o «sin_caso» y análisis hecho hace más de 3 meses
 //    (si no hay análisis, cuenta desde que llegó la solicitud). Borra primero sus facturas
 //    del almacén y, solo si eso sale bien, la fila.
 //  - Consultas sin factura de hace más de 3 meses.
 //  - Facturas sueltas del almacén (carpeta solicitudes/<id>/ sin solicitud) de hace más de 3 meses.
 //
 // Qué NO toca nunca:
-//  - Cualquier solicitud con otro estado. Para proteger un caso con reclamación,
-//    basta con poner su estado en «en_tramite» (o cualquier valor distinto de «nueva»/«analizada»).
+//  - Cualquier solicitud con otro estado («con_caso», «pagada»). Para proteger un caso con
+//    reclamación, se marca «con_caso» con el botón de los correos internos (página /marcar).
 //
 // Seguridad: solo actúa con la cabecera x-limpieza-token, que tiene que coincidir con el secreto
 // reclamaciones_limpieza_token del Vault. Con {"simular": true} no borra nada y solo dice qué borraría.
@@ -19,7 +19,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const BUCKET = "reclamaciones-facturas";
 const CARPETA = "solicitudes";
-const ESTADOS_SIN_CASO = ["nueva", "analizada"];
+const ESTADOS_SIN_CASO = ["nueva", "analizada", "sin_caso"];
 const MESES = 3;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

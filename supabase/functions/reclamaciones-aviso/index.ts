@@ -47,6 +47,29 @@ async function avisarTelegram(texto: string) {
   }
 }
 
+// Enlace firmado para marcar la solicitud como «caso en trámite» (ver reclamaciones-marcar).
+// Si falta la clave, devuelve "" y el correo sale igual, sin el botón.
+async function enlaceMarcar(sb: any, id: string): Promise<string> {
+  try {
+    const { data: clave } = await sb.rpc("reclamaciones_marcar_clave");
+    if (!clave) return "";
+    const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(String(clave)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const f = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(id.toLowerCase()));
+    const t = [...new Uint8Array(f)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    return `https://reclamacionesia.es/marcar?id=${id}&t=${t}`;
+  } catch {
+    return "";
+  }
+}
+
+function bloqueMarcar(url: string): string {
+  if (!url) return "";
+  return `<div style="margin:18px 0 0;padding:12px 14px;border:1px solid #0F6B5C;border-radius:10px;background:#E3F2EE">
+    <p style="margin:0 0 8px;font-size:14px"><strong>¿Hay caso y vas a tramitar la reclamación?</strong> Márcalo para que no se borre a los 3 meses.</p>
+    <a href="${url}" style="display:inline-block;padding:8px 16px;border-radius:999px;background:#0F6B5C;color:#fff;text-decoration:none;font-weight:bold;font-size:14px">Marcar como caso en trámite</a>
+  </div>`;
+}
+
 function horaMadrid(d: Date): string {
   return d.toLocaleString("es-ES", { timeZone: "Europe/Madrid", weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
@@ -82,6 +105,8 @@ Deno.serve(async (req) => {
       : `<li>${esc(nombre)} (no se pudo generar el enlace)</li>`);
   }
 
+  const urlMarcar = await enlaceMarcar(sb, s.id);
+
   const { data: key, error: kErr } = await sb.rpc("reclamaciones_resend_key");
   if (kErr || !key) { await liberar(); return json(500, { error: "key" }); }
 
@@ -103,6 +128,7 @@ Deno.serve(async (req) => {
     ${s.comentario ? `<p style="margin:16px 0 4px;color:#55625D">Qué ha pasado:</p><blockquote style="margin:0;padding:8px 12px;background:#F6F7F4;border-radius:8px">${esc(s.comentario)}</blockquote>` : ""}
     <p style="margin:16px 0 4px;color:#55625D">Facturas (enlaces válidos 7 días):</p>
     <ul style="margin:0;padding-left:20px">${enlaces.join("")}</ul>
+    ${bloqueMarcar(urlMarcar)}
     <p style="margin:20px 0 0;font-size:13px;color:#55625D">Recuerda: prometimos respuesta en menos de 24 horas. Para contestar al cliente, responde a este correo.</p>
   </div>`;
 
@@ -129,6 +155,7 @@ Deno.serve(async (req) => {
     `Recibida: ${horaMadrid(recibida)}`,
     `⏰ Contestar antes de: ${horaMadrid(limite)}`,
     r.ok ? "El detalle y las facturas están en contacto@." : "⚠️ El correo a contacto@ ha fallado: mira la tabla de solicitudes en Supabase.",
+    ...(urlMarcar ? ["", `Si hay caso, márcalo para que no se borre: ${urlMarcar}`] : []),
   ].join("\n"));
 
   if (!r.ok) { await liberar(); return json(502, { error: "resend", detail: res }); }
