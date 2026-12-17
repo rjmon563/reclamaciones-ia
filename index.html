@@ -207,6 +207,41 @@ section.band{background:var(--card);border-top:1px solid var(--line);border-bott
 footer{background:var(--ink);color:#C9D0CB}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;padding-top:32px;padding-bottom:32px;font-size:14px}
 footer a{color:#C9D0CB}
+/* bloque «Soy Antonio» junto al formulario */
+.persona{display:flex;align-items:center;gap:14px;padding:12px 14px;max-width:540px;border-radius:16px}
+.persona img{width:60px;height:60px;border-radius:50%;object-fit:cover;flex-shrink:0;border:2px solid var(--accent-soft)}
+.persona p{margin:0;font-size:15px;line-height:1.35}
+.persona small{display:block;margin-top:3px;font-size:13px;color:var(--muted);line-height:1.35}
+/* detalles opcionales del formulario */
+details.mas{border:1px solid var(--line);border-radius:12px;background:#fff}
+details.mas summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:15px;font-weight:600;color:var(--accent-dk);list-style:none}
+details.mas summary::-webkit-details-marker{display:none}
+details.mas summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);font-weight:700}
+details.mas[open] summary::before{content:"−"}
+details.mas summary span{font-weight:400;color:var(--muted);font-size:13px}
+details.mas summary:focus-visible{outline:3px solid #0F6B5C;outline-offset:2px;border-radius:12px}
+.mas-in{display:flex;flex-direction:column;gap:14px;padding:4px 14px 16px}
+.corto-movil{display:none}
+@media (max-width:560px){
+  /* Primera pantalla en móvil: titular, quién revisa y formulario sin hacer scroll */
+  .hero{padding-top:12px;padding-bottom:40px;gap:28px}
+  .hero-text{gap:12px}
+  .hero .pill{display:none}
+  .hero h1{font-size:1.75rem}
+  .lead{font-size:1rem}
+  .largo-movil{display:none}
+  .corto-movil{display:inline}
+  form{padding:12px;gap:10px}
+  .tip{font-size:12.5px;padding:8px 10px}
+  .check{font-size:12.5px}
+  .drop{flex-direction:row;justify-content:center;padding:14px;gap:10px}
+  .drop svg{width:24px;height:24px;flex-shrink:0}
+  .drop small{display:none}
+  .persona{padding:8px 12px;gap:12px}
+  .persona img{width:48px;height:48px}
+  .persona p{font-size:14px}
+  .persona small{font-size:12px}
+}
 .skip{position:absolute;left:-9999px;top:8px;background:#fff;color:#14201C;padding:10px 16px;border-radius:8px;z-index:100;font-weight:700}
 .skip:focus{left:16px;outline:3px solid #0F6B5C}
 </style>
@@ -234,80 +269,90 @@ footer a{color:#C9D0CB}
     <div class="hero-text">
       <span class="pill">Móvil, fibra y telefonía</span>
       <h1>¿Tu factura de móvil o fibra ha subido sin avisar?</h1>
-      <p class="lead">Súbela y te decimos gratis si te están cobrando de más. Si hay caso, preparamos la reclamación contigo y te acompañamos hasta que la empresa responda.</p>
-      <p style="margin:0 0 18px;font-weight:600"><strong>La IA analiza tu factura.</strong> Una persona revisa el resultado antes de enviártelo.</p>
+      <p class="lead">Súbela y te decimos gratis si te están cobrando de más.<span class="largo-movil"> Si hay caso, preparamos la reclamación contigo y te acompañamos hasta que la empresa responda.</span></p>
+
+      <div class="persona card">
+        <img src="/img/antonio.jpg" width="60" height="60" alt="Antonio Chacón, que revisa las facturas">
+        <p><strong>Soy Antonio. Reviso yo cada factura antes de que te llegue nada.</strong>
+          <small>La IA analiza tu factura y yo reviso el resultado antes de enviártelo.</small></p>
+      </div>
 
       <form id="form" class="card" novalidate>
         <label class="drop" id="drop" for="archivos">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-          <strong>Sube tus facturas y otros documentos</strong>
+          <strong><span class="largo-movil">Sube tus facturas y otros documentos</span><span class="corto-movil">Sube tus facturas (PDF o fotos)</span></strong>
           <small>Facturas completas (la de antes de la subida y la actual), contrato, avisos de la compañía o capturas · PDF o fotos · hasta 10 archivos (PDF de hasta 10 MB)</small>
           <input class="sr" id="archivos" type="file" multiple accept="image/*,application/pdf">
         </label>
         <ul class="files" id="lista" aria-live="polite"></ul>
-        <p class="tip">Consejo: el aviso de subida de precio suele ir en las páginas interiores de la factura. Si tienes el PDF, súbelo entero.</p>
         <p class="tip tip-privacidad"><strong>Puedes tapar tu IBAN y tu nombre antes de subir la factura:</strong> no los necesitamos para analizar tu caso. Nos basta con los conceptos, importes, fechas, tu compañía y tu tarifa. Lo que sí necesitamos es tu correo, para enviarte el resultado.</p>
-
-        <fieldset class="choice">
-          <legend>¿Reclamas como…?</legend>
-          <div class="opts">
-            <label><input type="radio" name="tipo" value="particular"> Particular</label>
-            <label><input type="radio" name="tipo" value="autonomo"> Autónomo</label>
-            <label><input type="radio" name="tipo" value="empresa"> Empresa</label>
-          </div>
-        </fieldset>
-
-        <label class="field">Tu compañía
-          <select id="operadora">
-            <option value="">Elige una</option>
-            <option>Movistar</option><option>Vodafone</option><option>Orange</option>
-            <option>Digi</option><option>MásMóvil / Yoigo</option><option>O2</option>
-            <option>Lowi</option><option>Pepephone</option><option>Simyo</option>
-            <option>Otra</option>
-          </select>
-        </label>
-
-        <fieldset class="choice">
-          <legend>¿Te avisaron del cambio antes de aplicarlo? <span style="font-weight:400;color:var(--muted)">(SMS, correo o carta)</span></legend>
-          <div class="opts">
-            <label><input type="radio" name="aviso" value="si"> Sí</label>
-            <label><input type="radio" name="aviso" value="no"> No</label>
-            <label><input type="radio" name="aviso" value="no_se"> No lo sé</label>
-          </div>
-          <p class="tip" style="margin:4px 0 0">Antes de contestar, busca en todos tus correos, también en spam, y en los SMS de todas tus líneas. Las compañías suelen avisar un mes antes, a menudo con asuntos como «Mejoras en tu tarifa».</p>
-        </fieldset>
-
-        <label class="field" id="campoFecha" hidden>¿Cuándo te avisaron, más o menos?
-          <input type="text" id="fechaAviso" maxlength="60" placeholder="Por ejemplo: a principios de julio">
-        </label>
-
-        <label class="field"><span>Tu nombre <span style="font-weight:400;color:var(--muted)">(opcional)</span></span>
-          <input type="text" id="nombre" maxlength="120" autocomplete="name">
-        </label>
 
         <label class="field">Tu correo, para enviarte el resultado
           <input type="email" id="email" autocomplete="email" placeholder="nombre@correo.com" required>
         </label>
 
-        <label class="field"><span>¿Qué ha pasado? <span style="font-weight:400;color:var(--muted)">(opcional)</span></span>
-          <textarea id="comentario" maxlength="1000" placeholder="Por ejemplo: me han subido la cuota sin avisarme"></textarea>
-        </label>
+        <details class="mas" id="detalles">
+          <summary>Añadir detalles <span>(opcional)</span></summary>
+          <div class="mas-in">
+          <p class="tip" style="margin:0">Consejo: el aviso de subida de precio suele ir en las páginas interiores de la factura. Si tienes el PDF, súbelo entero.</p>
+
+          <fieldset class="choice">
+            <legend>¿Reclamas como…?</legend>
+            <div class="opts">
+              <label><input type="radio" name="tipo" value="particular"> Particular</label>
+              <label><input type="radio" name="tipo" value="autonomo"> Autónomo</label>
+              <label><input type="radio" name="tipo" value="empresa"> Empresa</label>
+            </div>
+          </fieldset>
+
+          <label class="field">Tu compañía
+            <select id="operadora">
+              <option value="">Elige una</option>
+              <option>Movistar</option><option>Vodafone</option><option>Orange</option>
+              <option>Digi</option><option>MásMóvil / Yoigo</option><option>O2</option>
+              <option>Lowi</option><option>Pepephone</option><option>Simyo</option>
+              <option>Otra</option>
+            </select>
+          </label>
+
+          <fieldset class="choice">
+            <legend>¿Te avisaron del cambio antes de aplicarlo? <span style="font-weight:400;color:var(--muted)">(SMS, correo o carta)</span></legend>
+            <div class="opts">
+              <label><input type="radio" name="aviso" value="si"> Sí</label>
+              <label><input type="radio" name="aviso" value="no"> No</label>
+              <label><input type="radio" name="aviso" value="no_se"> No lo sé</label>
+            </div>
+          </fieldset>
+
+          <label class="field" id="campoFecha" hidden>¿Cuándo te avisaron, más o menos?
+            <input type="text" id="fechaAviso" maxlength="60" placeholder="Por ejemplo: a principios de julio">
+          </label>
+
+          <label class="field"><span>Tu nombre <span style="font-weight:400;color:var(--muted)">(opcional)</span></span>
+            <input type="text" id="nombre" maxlength="120" autocomplete="name">
+          </label>
+
+          <label class="field"><span>¿Qué ha pasado? <span style="font-weight:400;color:var(--muted)">(opcional)</span></span>
+            <textarea id="comentario" maxlength="1000" placeholder="Por ejemplo: me han subido la cuota sin avisarme"></textarea>
+          </label>
+
+          <label class="check">
+            <input type="checkbox" id="recordatorios">
+            <span>Quiero que me avises antes de que caduquen mis descuentos o permanencias <span style="color:var(--muted)">(opcional, puedes darte de baja cuando quieras)</span>.</span>
+          </label>
+          </div>
+        </details>
 
         <label class="check">
           <input type="checkbox" id="acepto" required>
           <span>Acepto que uses mis facturas solo para analizar mi caso, según la <a href="/aviso-legal" target="_blank" rel="noopener">política de privacidad</a>.</span>
         </label>
 
-        <label class="check">
-          <input type="checkbox" id="recordatorios">
-          <span>Quiero que me avises antes de que caduquen mis descuentos o permanencias <span style="color:var(--muted)">(opcional, puedes darte de baja cuando quieras)</span>.</span>
-        </label>
-
         <div class="trampa" aria-hidden="true"><label>No rellenes este campo <input type="text" id="web" tabindex="-1" autocomplete="off"></label></div>
 
         <p class="error" id="error" role="alert" hidden></p>
 
-        <button class="btn" type="submit" id="enviar">Analizar gratis</button>
+        <button class="btn" type="submit" id="enviar">Revisar mi factura gratis</button>
         <p class="hint">Sin registro. Te respondemos en menos de 24 horas.</p>
       </form>
 
@@ -611,7 +656,7 @@ footer a{color:#C9D0CB}
       }
     } finally {
       procesando--;
-      if (!procesando) { btn.disabled = false; btn.textContent = 'Analizar gratis'; }
+      if (!procesando) { btn.disabled = false; btn.textContent = 'Revisar mi factura gratis'; }
       pintar();
     }
   }
@@ -655,8 +700,6 @@ footer a{color:#C9D0CB}
     var nombre = document.getElementById('nombre').value.trim();
     if (procesando) return mostrarError('Espera un momento, estamos preparando tus fotos.');
     if (!archivos.length) return mostrarError('Sube al menos una factura.');
-    if (!tipoSel) return mostrarError('Indica si reclamas como particular, autónomo o empresa.');
-    if (!avisoSel) return mostrarError('Dinos si te avisaron del cambio (si no lo sabes, marca «No lo sé»).');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return mostrarError('Revisa el correo electrónico.');
     if (!document.getElementById('acepto').checked) return mostrarError('Necesitamos tu permiso para analizar las facturas.');
     if (document.getElementById('web').value) { // campo trampa: solo lo rellenan los bots
@@ -684,9 +727,10 @@ footer a{color:#C9D0CB}
         headers: { apikey: ANON_KEY, Authorization: 'Bearer ' + ANON_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
         body: JSON.stringify({
           id: id, email: email, archivos: rutas, comentario: comentario || null,
-          tipo_cliente: tipoSel.value, aviso_previo: avisoSel.value,
+          tipo_cliente: tipoSel ? tipoSel.value : null,
+          aviso_previo: avisoSel ? avisoSel.value : null,
           operadora: operadora || null,
-          fecha_aviso: (avisoSel.value === 'si' && fechaAviso) ? fechaAviso : null,
+          fecha_aviso: (avisoSel && avisoSel.value === 'si' && fechaAviso) ? fechaAviso : null,
           nombre: nombre || null,
           acepta_recordatorios: document.getElementById('recordatorios').checked
         })
@@ -698,7 +742,7 @@ footer a{color:#C9D0CB}
     } catch (err) {
       mostrarError(err.message === 'limite' ? MSG_LIMITE : 'No hemos podido enviar tus facturas. Comprueba la conexión e inténtalo de nuevo.');
     } finally {
-      btn.disabled = false; btn.textContent = 'Analizar gratis';
+      btn.disabled = false; btn.textContent = 'Revisar mi factura gratis';
     }
   });
 
@@ -709,6 +753,7 @@ footer a{color:#C9D0CB}
 
   document.getElementById('otra').addEventListener('click', function () {
     archivos = []; pintar(); form.reset(); campoFecha.hidden = true;
+    document.getElementById('detalles').open = false;
     gracias.hidden = true; form.hidden = false;
   });
 
