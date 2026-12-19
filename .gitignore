@@ -1,2 +1,33 @@
-.vercel
-.env*
+﻿# Ignorar todo por defecto (seguridad: nunca subir .env, facturas, PDFs privados, vídeos ni datos)
+*
+
+# Archivos base del proyecto y reglas
+!.gitignore
+!CLAUDE.md
+!README.md
+!ESTADO_ACTUAL.md
+
+# Páginas y recursos web
+!index.html
+!404.html
+!aviso-legal.html
+!marcar.html
+!cookies.js
+!robots.txt
+!sitemap.xml
+!vercel.json
+!apple-touch-icon.png
+!favicon-48x48.png
+!favicon-96x96.png
+!favicon.ico
+!favicon.svg
+!og-image.png
+!guia-5-cobros-reclamacionesia.pdf
+
+# Subcarpetas web públicas (descomenta solo si contienen recursos de la web)
+# !guias/
+# !guias/**
+# !img/
+# !img/**
+# !supabase/
+# !supabase/functions/**

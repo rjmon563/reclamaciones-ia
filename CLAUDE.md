@@ -44,3 +44,9 @@
    - Solo telefonía (móvil, fibra y fijo). Nada de luz, gas o agua como servicio actual.
    - Sin precios publicados: ni 9€ ni ninguna cifra; como mucho «ahora mismo, es gratis».
    - Siempre visible que es revisión manual de Antonio; nunca «la IA redacta tu reclamación».
+
+## Flujo de publicación (commit y push)
+- Antes de publicar, ejecuta `git status` y `git diff --stat`.
+- Nunca uses `git add .` ni `git add -A`; añade solo los archivos de código permitidos por `.gitignore`.
+- Haz un commit claro en `main` y ejecuta `git push origin main`.
+- Responde indicando el hash del commit y confirmando que no quedaron facturas ni archivos sensibles sin ignorar.
