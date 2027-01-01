@@ -99,6 +99,7 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
 header nav{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
 header nav a.plain{color:var(--ink2);text-decoration:none;font-size:15px}
 @media (max-width:560px){header nav a.plain{display:none}}
+.rapidas{display:none}
 .txt-corto{display:none}
 @media (max-width:560px){
   .nav-pregunta{display:inline-flex!important;align-items:center;justify-content:center;min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--accent);color:var(--accent)!important;font-size:13px;font-weight:600}
@@ -110,14 +111,31 @@ header nav a.plain{color:var(--ink2);text-decoration:none;font-size:15px}
   header nav .nav-analizar{min-height:38px!important;padding:0 12px;font-size:13px!important}
   .txt-largo{display:none}
   .txt-corto{display:inline}
+  header nav a.nav-pregunta.plain{font-size:13px}
+  header nav a.plain[href="/guias"]{display:inline-flex;align-items:center;min-height:38px;padding:0 4px;font-size:13px;font-weight:600;color:var(--accent)}
+  .rapidas{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .rapidas a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--accent);background:var(--card);color:var(--accent);font-size:14px;font-weight:600;text-decoration:none}
+  .rapidas b{flex-basis:100%;font-size:16px}
+  .rapidas .todas{border:0;background:none;padding:0 4px;text-decoration:underline}
 }
-@media (max-width:370px){
+@media (max-width:400px){
   header.top .wrap{padding-left:12px;padding-right:12px;gap:6px}
-  .logo{font-size:15px}
   header nav{gap:6px}
   header nav .nav-pregunta,header nav .nav-analizar{padding:0 10px}
 }
-@media (max-width:340px){.logo{font-size:14px}}
+@media (max-width:370px){
+  header.top .wrap{padding-left:12px;padding-right:12px;gap:6px}
+  .logo{font-size:14px}
+  header nav{gap:6px}
+  header nav .nav-pregunta,header nav .nav-analizar{padding:0 10px}
+}
+@media (max-width:340px){
+  .logo{font-size:13px}
+  header nav{gap:4px}
+  header nav .nav-pregunta,header nav .nav-analizar{padding:0 7px;font-size:12px!important}
+  header nav a.plain[href="/guias"]{padding:0 2px;font-size:12px}
+  header.top .wrap{padding-left:10px;padding-right:10px;gap:4px}
+}
 
 /* hero */
 .hero{display:flex;flex-wrap:wrap;gap:44px;align-items:flex-start;padding-top:56px;padding-bottom:64px}
@@ -362,6 +380,14 @@ details.mas summary:focus-visible{outline:3px solid #0F6B5C;outline-offset:2px;b
         <h2>¡Gracias! Ya tenemos tus facturas.</h2>
         <p>Las revisamos y te escribimos a <strong id="emailOk"></strong> en menos de 24 horas con el resultado: qué ha cambiado, cuánto pagas de más y si merece la pena reclamar.</p>
         <button class="btn" type="button" id="otra" style="align-self:flex-start;background:#fff;color:var(--accent);border:1px solid var(--accent)">Enviar otra consulta</button>
+      </div>
+
+      <div class="rapidas" style="margin-top:20px">
+        <b>¿Te ha subido tu compañía?</b>
+        <a href="/reclamar-movistar">Reclamar a Movistar</a>
+        <a href="/reclamar-vodafone">Reclamar a Vodafone</a>
+        <a href="/reclamar-orange">Reclamar a Orange</a>
+        <a class="todas" href="/guias">Ver todas las guías</a>
       </div>
     </div>
 
